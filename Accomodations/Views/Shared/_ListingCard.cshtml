@@ -1,0 +1,20 @@
+@model KhayaMap.Shared.Contracts.Responses.ListingSummaryDto
+@{
+    string Rand(decimal value) => "R" + value.ToString(value == decimal.Truncate(value) ? "N0" : "N2",
+        System.Globalization.CultureInfo.InvariantCulture).Replace(",", " ");
+}
+<article class="listing-card" data-property-id="@Model.PropertyId">
+    <div class="listing-image">
+        <img src="~/images/listing-illustration.svg" alt="House illustration; not a property photograph" loading="lazy" width="640" height="380" />
+        <span class="image-caption">Illustration · @(Model.IsDemonstration ? "demo property" : "photo unavailable")</span>
+        <span class="type-badge">@Model.AccommodationType</span>
+    </div>
+    <div class="listing-content">
+        <div class="listing-location"><svg class="icon"><use href="/images/icons.svg#pin" /></svg>@Model.Area <span class="tiny-tag">@(Model.IsDemonstration ? "DEMO" : "Available")</span></div>
+        <h3>@Model.Title.Replace("DEMO: ", "")</h3>
+        <div class="listing-facts"><span><svg class="icon"><use href="/images/icons.svg#bed" /></svg>@Model.Bedrooms bed</span><span><svg class="icon"><use href="/images/icons.svg#bath" /></svg>@Model.Bathrooms bath</span><span>@(Model.IsFurnished ? "Furnished" : "Unfurnished")</span></div>
+        <div class="listing-price"><strong>@(Model.AvailableUnitCount > 1 ? "From " : "")@Rand(Model.MonthlyRent)</strong><span>/ month</span></div>
+        <p class="listing-costs">Deposit @Rand(Model.DepositAmount) · additional @Rand(Model.AdditionalMonthlyCharges)/month</p>
+        <div class="listing-bottom"><span class="landlord-status">@(Model.IsVerified ? "Verified landlord" : "Unverified landlord")</span><a class="details-link" asp-controller="Properties" asp-action="Details" asp-route-id="@Model.PropertyId">View details <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a><a asp-controller="Explore" asp-action="Index" asp-route-Location="@Model.Area" asp-route-focus="@Model.PropertyId">Show on map</a></div>
+    </div>
+</article>

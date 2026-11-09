@@ -1,0 +1,28 @@
+@model Accomodations.ViewModels.RegisterViewModel
+@using KhayaMap.Shared.Contracts.Requests
+@{ ViewData["Title"] = "Create an account"; }
+@section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
+<section class="account-shell">
+    <div class="account-intro"><span class="eyebrow">A PLACE TO BELONG</span><h1>Start your next chapter.</h1><p>Looking for a place, or helping someone find one? Make yourself at home.</p><p>Explore freely without an account. Your profile is the first step toward the viewing and listing tools coming next.</p><a asp-controller="Explore" asp-action="Index">Explore available places →</a></div>
+    <div class="account-panel"><h2>Create your account</h2>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="account-errors" role="alert"></div>
+            <fieldset class="account-choices"><legend>I'm here to</legend>
+                <label><input asp-for="AccountType" type="radio" value="Tenant" /> Find a home</label>
+                <label><input asp-for="AccountType" type="radio" value="Landlord" /> Offer a place</label>
+                <span asp-validation-for="AccountType"></span>
+            </fieldset>
+            <div class="account-row">
+                <div class="account-field"><label asp-for="FirstName">First name</label><input asp-for="FirstName" autocomplete="given-name" /><span asp-validation-for="FirstName"></span></div>
+                <div class="account-field"><label asp-for="LastName">Last name</label><input asp-for="LastName" autocomplete="family-name" /><span asp-validation-for="LastName"></span></div>
+            </div>
+            <div class="account-field"><label asp-for="Email">Email address</label><input asp-for="Email" autocomplete="username" inputmode="email" /><span asp-validation-for="Email"></span></div>
+            <div class="account-field"><label asp-for="Password"></label><input asp-for="Password" autocomplete="new-password" aria-describedby="password-guidance" /><span asp-validation-for="Password"></span><small id="password-guidance">12–128 characters, with uppercase, lowercase, a number and a symbol.</small></div>
+            <div class="account-field"><label asp-for="ConfirmPassword">Confirm password</label><input asp-for="ConfirmPassword" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword"></span></div>
+            <p class="account-hint">Landlord accounts start unverified. Creating an account does not publish a listing or verify your identity.</p>
+            <p class="account-hint">Read how we handle your information in our <a asp-controller="Home" asp-action="Privacy">privacy notice</a>.</p>
+            <button class="button button-primary" type="submit">Create account →</button>
+        </form>
+        <p class="account-secondary">Already registered? <a asp-action="Login">Sign in</a></p>
+    </div>
+</section>

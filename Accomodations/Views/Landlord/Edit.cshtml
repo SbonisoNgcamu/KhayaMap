@@ -1,0 +1,97 @@
+@model Accomodations.ViewModels.PropertyWizardViewModel
+@using Accomodations.ViewModels
+@using System.Text.Json
+@inject Microsoft.Extensions.Options.IOptions<Accomodations.ViewModels.MapOptions> MapSettings
+@{
+    var p = Model.Property; var steps = new[] { "Property", "Location", "Rental units", "Prices", "Amenities", "Photos", "Review & submit" };
+    var locked = p.Status is "PendingApproval" or "Suspended" or "Archived";
+    ViewData["Title"] = p.Info.Title + " · Manage";
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /><link rel="stylesheet" href="~/css/landlord.css" asp-append-version="true" /> }
+<section class="landlord-page">
+    <a class="landlord-back" asp-action="Index">← Your properties</a>
+    <header class="landlord-heading"><div><span class="eyebrow">BUILD YOUR LISTING</span><h1>@p.Info.Title</h1><p>Saved as <strong>@p.Status</strong>. You can return to any step.</p></div><a class="button button-outline" asp-action="Edit" asp-route-id="@p.Id" asp-route-step="@Model.Step">Reload saved version</a></header>
+    @if (TempData["LandlordMessage"] is string message) { <div class="landlord-success" role="status">@message</div> }
+    <div asp-validation-summary="All" class="landlord-errors" role="alert"></div>
+    @if (p.Status == "Published") { <div class="landlord-note">Changing details, prices, amenities or photos removes this listing from public discovery until approved again. Updating availability alone keeps the listing's approval.</div> }
+    <nav class="wizard-steps" aria-label="Property creation steps">@for(var i = 1; i <= 7; i++) { <a asp-action="Edit" asp-route-id="@p.Id" asp-route-step="@i" aria-current="@(i == Model.Step ? "step" : null)" class="@(i == Model.Step ? "current" : "")"><span>@i</span>@steps[i-1]</a> }</nav>
+    <div class="wizard-layout"><aside><span class="eyebrow">STEP @Model.Step OF 7</span><h2>@steps[Model.Step-1]</h2><p>Each successful save updates your draft. Only share photos and information you have permission to publish.</p><a asp-action="Index">Save your place and return later →</a><p class="landlord-small">Unsaved changes on the current form will be lost when you leave.</p></aside>
+    <div class="landlord-panel">
+    @if (locked)
+    {
+        <h2>@(p.Status == "PendingApproval" ? "Your listing is awaiting approval." : "This listing is currently restricted.")</h2>
+        <p>Submitted information is protected from changes while it is being reviewed. Your listing is not published by submitting it.</p>
+        @if (p.Status == "PendingApproval") { <form asp-action="Withdraw" asp-route-id="@p.Id" method="post"><input name="Version" type="hidden" value="@p.Info.Version" /><button class="button button-outline" type="submit">Withdraw submission to edit</button></form><p class="landlord-small">Administrator approval tools are planned for the admin phase.</p> }
+    }
+    else if(Model.Step == 1)
+    {
+        <h2>Property information</h2><form asp-action="Info" asp-route-id="@p.Id" method="post"><input asp-for="Info.Version" type="hidden" />
+            <div class="landlord-field"><label asp-for="Info.Title">Property title</label><input asp-for="Info.Title" /></div>
+            <div class="landlord-field"><label asp-for="Info.Description">Property description</label><textarea asp-for="Info.Description" rows="7"></textarea><small>Keep exact addresses and private contact details out of public descriptions.</small></div><button class="button button-primary" type="submit">Save &amp; continue →</button>
+        </form>
+    }
+    else if(Model.Step == 2)
+    {
+        <h2>Where is your property?</h2><p>The street address and exact pin stay private. Public listings use a broader area pin.</p>
+        <form asp-action="Location" asp-route-id="@p.Id" method="post"><input asp-for="Location.Version" type="hidden" />
+            <div class="landlord-field"><label asp-for="Location.SuburbId">Suburb / area (optional)</label><select asp-for="Location.SuburbId"><option value="">My area isn't listed</option>@foreach(var area in Model.Options.Suburbs) { <option value="@area.Id">@area.Name</option> }</select><small>You can enter your area below if it is not listed.</small></div>
+            <div class="landlord-field"><label asp-for="Location.LocalityText">Area or locality</label><input asp-for="Location.LocalityText" placeholder="e.g. Glenwood, Durban" /></div>
+            <div class="landlord-field"><label asp-for="Location.AddressLine1">Private street address</label><input asp-for="Location.AddressLine1" autocomplete="address-line1" /></div>
+            <div class="landlord-field"><label asp-for="Location.AddressLine2">Building / address line 2 (optional)</label><input asp-for="Location.AddressLine2" autocomplete="address-line2" /></div>
+            <div class="landlord-field"><label asp-for="Location.PostalCode">Postal code (optional)</label><input asp-for="Location.PostalCode" autocomplete="postal-code" /></div>
+            <p><strong>Drag the house pin to the property.</strong> The shaded circle previews the public area. You can also enter coordinates below.</p>
+            <div id="landlord-location-map" class="landlord-map" role="region" aria-label="Private location editor"></div><p id="location-map-message" class="landlord-small" role="status">The solid pin is private; the shaded area is public.</p>
+            <div class="landlord-row"><div class="landlord-field"><label asp-for="Location.Latitude">Private latitude</label><input asp-for="Location.Latitude" type="number" step="0.000001" min="-35" max="-22" /></div><div class="landlord-field"><label asp-for="Location.Longitude">Private longitude</label><input asp-for="Location.Longitude" type="number" step="0.000001" min="16" max="33" /></div></div>
+            <button class="button button-primary" type="submit">Save location &amp; continue →</button>
+        </form>
+    }
+    else if(Model.Step == 3)
+    {
+        <div class="landlord-section-heading"><h2>Your rental units</h2><a class="button button-outline" asp-action="Unit" asp-route-id="@p.Id">+ Add a unit</a></div><p>A unit is a room, cottage, flat or home someone can rent. Add each separately so costs and availability stay clear.</p>
+        @if(p.Units.Count == 0) { <p class="landlord-note">No rental units yet. Add at least one before submitting.</p> }
+        @foreach(var unit in p.Units)
+        {
+            <article class="unit-summary"><div><h3>@unit.Details.UnitName</h3><p>@PropertyDisplay.Rand(unit.Details.MonthlyRent) / month · @(unit.Details.IsAvailable ? "Available" : "Unavailable")</p><a asp-action="Unit" asp-route-id="@p.Id" asp-route-unitId="@unit.Id">Edit unit →</a></div>
+            <form asp-action="Availability" asp-route-id="@p.Id" asp-route-unitId="@unit.Id" method="post"><input name="Version" type="hidden" value="@p.Info.Version" /><input name="IsAvailable" type="hidden" value="@((!unit.Details.IsAvailable).ToString())" /><input name="AvailableFrom" type="hidden" value="@unit.Details.AvailableFrom?.ToString("yyyy-MM-dd")" /><button class="button button-outline" type="submit">Mark @(unit.Details.IsAvailable ? "unavailable" : "available")</button></form></article>
+        }
+        <a class="button button-primary" asp-action="Edit" asp-route-id="@p.Id" asp-route-step="4">Continue to prices →</a>
+    }
+    else if(Model.Step == 4)
+    {
+        <h2>Clear costs. Fewer surprises.</h2><p>Rent, deposits and recurring additional charges are shown separately. This platform does not collect payments.</p>
+        @foreach(var unit in p.Units) { <article class="unit-summary"><div><h3>@unit.Details.UnitName</h3><dl><dt>Monthly rent</dt><dd>@PropertyDisplay.Rand(unit.Details.MonthlyRent)</dd><dt>Once-off deposit</dt><dd>@PropertyDisplay.Rand(unit.Details.DepositAmount)</dd><dt>Other monthly charges</dt><dd>@PropertyDisplay.Rand(unit.Details.AdditionalMonthlyCharges)</dd><dt>Total monthly cost</dt><dd>@PropertyDisplay.Rand(unit.Details.MonthlyRent + unit.Details.AdditionalMonthlyCharges)</dd></dl></div><a class="button button-outline" asp-action="Unit" asp-route-id="@p.Id" asp-route-unitId="@unit.Id" asp-route-returnStep="4">Edit prices</a></article> }
+        @if(p.Units.Count == 0) { <p>Add a rental unit first.</p> }
+        <a class="button button-primary" asp-action="Edit" asp-route-id="@p.Id" asp-route-step="5">Continue to amenities →</a>
+    }
+    else if(Model.Step == 5)
+    {
+        <h2>What does the property offer?</h2><p>Select shared property amenities. Unit-specific amenities can be set in each unit's editor.</p>
+        <form asp-action="Amenities" asp-route-id="@p.Id" method="post"><input asp-for="Amenities.Version" type="hidden" /><div class="amenity-choices">@foreach(var amenity in Model.Options.Amenities) { <label><input name="Amenities.AmenityIds" type="checkbox" value="@amenity.Id" checked="@p.AmenityIds.Contains(amenity.Id)" />@amenity.Name</label> }</div><button class="button button-primary" type="submit">Save amenities &amp; continue →</button></form>
+        @foreach(var unit in p.Units) { <p class="landlord-small"><a asp-action="Unit" asp-route-id="@p.Id" asp-route-unitId="@unit.Id" asp-route-returnStep="5">Edit amenities for @unit.Details.UnitName →</a></p> }
+    }
+    else if(Model.Step == 6)
+    {
+        <h2>Help someone picture the place.</h2><p>Use your own current photos. Avoid people, identity documents and private information. The first photo becomes the cover.</p>
+        <form asp-action="Photos" asp-route-id="@p.Id" method="post" enctype="multipart/form-data" class="upload-panel"><input name="Version" type="hidden" value="@p.Info.Version" />
+            <div class="landlord-field"><label for="photo-scope">Add photos to</label><select name="unitId" id="photo-scope"><option value="">The property (up to 20 photos)</option>@foreach(var unit in p.Units) { <option value="@unit.Id">@unit.Details.UnitName (up to 5 photos)</option> }</select></div>
+            <div class="landlord-field"><label for="listing-photos">Choose photos</label><input id="listing-photos" name="files" type="file" accept="image/jpeg,image/png,image/webp" multiple required /><small>Up to five at a time. JPEG, PNG or WebP, maximum 6 MiB each. Photos are resized and location metadata is removed.</small></div><div id="photo-previews" class="photo-previews" aria-live="polite"></div><button class="button button-primary" type="submit">Upload photos</button>
+        </form>
+        <div class="managed-photos">@foreach(var image in p.Images.Concat(p.Units.SelectMany(u => u.Images)))
+        {
+            <article class="managed-photo"><img src="@Url.Action("Photo", new { id = p.Id, imageId = image.Id, unitId = image.UnitId })" alt="@image.AltText" loading="lazy" /><p class="landlord-small">@(image.UnitId.HasValue ? p.Units.Single(u => u.Id == image.UnitId).Details.UnitName : "Property") · @(image.IsCoverImage ? "Cover photo" : "Photo")</p>
+                <form asp-action="ChangePhoto" asp-route-id="@p.Id" asp-route-imageId="@image.Id" asp-route-unitId="@image.UnitId" method="post"><input name="Version" type="hidden" value="@p.Info.Version" /><div class="landlord-field"><label for="alt-@image.UnitId-@image.Id">Photo description</label><input id="alt-@image.UnitId-@image.Id" name="AltText" value="@image.AltText" maxlength="250" required /></div><div class="landlord-field"><label for="order-@image.UnitId-@image.Id">Position (0 is first)</label><input id="order-@image.UnitId-@image.Id" name="DisplayOrder" type="number" min="0" max="19" value="@image.DisplayOrder" required /></div><label class="landlord-check"><input name="IsCoverImage" type="checkbox" value="true" checked="@image.IsCoverImage" />Cover photo</label><input name="IsCoverImage" type="hidden" value="false" /><button class="button button-outline" type="submit">Save photo details</button></form>
+                <form asp-action="DeletePhoto" asp-route-id="@p.Id" asp-route-imageId="@image.Id" asp-route-unitId="@image.UnitId" method="post"><input name="Version" type="hidden" value="@p.Info.Version" /><button class="landlord-delete" type="submit">Delete photo</button></form>
+            </article>
+        }</div><a class="button button-primary" asp-action="Edit" asp-route-id="@p.Id" asp-route-step="7">Review your listing →</a>
+    }
+    else
+    {
+        <h2>One last look.</h2><p>Check your information before sending it for approval. Submission keeps your listing private until approved.</p><h3>@p.Info.Title</h3><p class="listing-description">@p.Info.Description</p><dl><dt>Area</dt><dd>@p.Location.LocalityText</dd><dt>Rental units</dt><dd>@p.Units.Count</dd><dt>Property photos</dt><dd>@p.Images.Count</dd><dt>Public pin</dt><dd>Approximate area only</dd></dl>
+        @if(p.SubmissionIssues.Count > 0) { <div class="landlord-note"><strong>Before you submit</strong><ul>@foreach(var issue in p.SubmissionIssues) { <li>@issue</li> }</ul></div> }
+        else { <div class="landlord-success">Your listing has the information needed for submission.</div> }
+        <form asp-action="Submit" asp-route-id="@p.Id" method="post"><input name="Version" type="hidden" value="@p.Info.Version" /><button class="button button-primary" type="submit" disabled="@(p.SubmissionIssues.Count > 0)">Submit for approval</button></form>
+    }
+    </div></div>
+</section>
+<script id="landlord-map-settings" type="application/json">@Html.Raw(JsonSerializer.Serialize(MapSettings.Value, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+@section Scripts { <script src="~/lib/leaflet/leaflet.js"></script><script src="~/js/landlord.js" asp-append-version="true" defer></script> }

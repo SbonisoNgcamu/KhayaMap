@@ -1,0 +1,10 @@
+@model KhayaMap.Shared.Contracts.Requests.PropertyInfoRequest
+@{ ViewData["Title"] = "Add a property"; }
+@section Styles { <link rel="stylesheet" href="~/css/landlord.css" asp-append-version="true" /> }
+<section class="landlord-page landlord-narrow"><a class="landlord-back" asp-action="Index">← Your properties</a><span class="eyebrow">STEP 1 OF 7 · PROPERTY INFORMATION</span><h1>Tell us about your place.</h1><p>Start with a name and an honest description. We'll save a private draft, then guide you through the rest.</p>
+<form asp-action="Create" method="post" class="landlord-panel">
+    <div asp-validation-summary="All" class="landlord-errors" role="alert"></div><input asp-for="Version" type="hidden" />
+    <div class="landlord-field"><label asp-for="Title">Property title</label><input asp-for="Title" placeholder="e.g. Sunny garden cottage in Glenwood" /><small>5–200 characters. Describe the place clearly.</small></div>
+    <div class="landlord-field"><label asp-for="Description">Property description</label><textarea asp-for="Description" rows="6" placeholder="What should someone know about the property, shared spaces and house rules?"></textarea><small>20–6,000 characters. Keep private address and personal details out of the description.</small></div>
+    <button class="button button-primary" type="submit">Save draft &amp; add location →</button>
+</form></section>

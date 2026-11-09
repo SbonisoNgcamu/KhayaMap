@@ -1,0 +1,96 @@
+@model Accomodations.ViewModels.PropertyDetailsViewModel
+@using Accomodations.ViewModels
+@using System.Text.Json
+@{
+    var property = Model.Property;
+    var title = property.IsDemonstration && property.Title.StartsWith("DEMO: ") ? property.Title[6..] : property.Title;
+    ViewData["Title"] = title;
+    ViewData["WideLayout"] = true;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/css/property-details.css" asp-append-version="true" />
+}
+<div class="page-container property-page">
+    <nav class="property-breadcrumb" aria-label="Breadcrumb"><a asp-controller="Explore" asp-action="Index">Explore map</a><span>/</span><a asp-controller="Explore" asp-action="Index" asp-route-Location="@property.Area">@property.Area</a><span>/</span><span>This place</span></nav>
+    @if (property.IsDemonstration)
+    {
+        <div class="property-demo" role="note"><span class="tiny-tag">DEVELOPMENT DEMO</span>Fictional accommodation for this preview. This is not a real rental offer.</div>
+    }
+    <header class="property-heading"><div><span class="eyebrow">A closer look at your next chapter</span><h1>@title</h1><p><svg class="icon"><use href="/images/icons.svg#pin" /></svg>@property.Area <span>· Approximate location</span></p></div><a class="button button-outline" href="#location"><svg class="icon"><use href="/images/icons.svg#map" /></svg>See the area</a></header>
+
+    <section class="property-gallery" aria-label="Property images">
+        @if (Model.Gallery.Count == 0)
+        {
+            <div class="gallery-placeholder"><img src="~/images/listing-illustration.svg" width="640" height="380" alt="House illustration; no property photographs have been supplied" /><div><span class="eyebrow">A picture is worth a thousand words</span><h2>No property photos yet.</h2><p>This illustration does not show the accommodation. Independently view and verify the property before making any payment.</p></div></div>
+        }
+        else
+        {
+            <button type="button" class="gallery-main" data-gallery-index="0" aria-label="Open property photo gallery"><img src="@Model.Gallery[0].Url" alt="@Model.Gallery[0].AltText" fetchpriority="high" data-listing-image /><span>View @Model.Gallery.Count @(Model.Gallery.Count == 1 ? "image" : "images")</span></button>
+            <div class="gallery-thumbnails">@for(var i = 1; i < Math.Min(Model.Gallery.Count, 5); i++){<button type="button" data-gallery-index="@i" aria-label="View image @(i + 1)"><img src="@Model.Gallery[i].Url" alt="@Model.Gallery[i].AltText" loading="lazy" data-listing-image /></button>}</div>
+        }
+    </section>
+
+    <div class="property-columns">
+        <div class="property-main-column">
+            <nav class="property-section-nav" aria-label="Property sections"><a href="#about">Overview</a><a href="#units">Available units</a><a href="#amenities">Amenities</a><a href="#location">Location</a><a href="#reviews">Reviews</a></nav>
+            <section id="about" class="property-section"><span class="eyebrow">Room for a new beginning</span><h2>Get to know this place.</h2><p class="preserve-lines">@property.Description</p><div class="property-dates"><span>Listed @PropertyDisplay.Date(property.PublishedAt)</span><span>Updated @PropertyDisplay.Date(property.UpdatedAt)</span></div></section>
+
+            <section id="units" class="property-section">
+                <div class="property-section-heading"><div><span class="eyebrow">Find your fit</span><h2>@property.AvailableUnitCount available @(property.AvailableUnitCount == 1 ? "unit" : "units")</h2></div><span class="section-note">Monthly rent · South African rand</span></div>
+                @if(property.AvailableUnitCount == 0){<div class="notice">No units are currently marked available. Explore the map for other places instead.</div>}
+                else if(property.Units.Count == 0){<div class="notice">There are no units on this page. <a asp-action="Details" asp-route-id="@property.Id" asp-route-unitPage="1" asp-fragment="units">Go to the first unit page</a>.</div>}
+                @foreach (var unit in property.Units)
+                {
+                    <article class="unit-detail-card" id="unit-@unit.Id">
+                        <div class="unit-heading"><div><span class="type-label">@unit.AccommodationType</span><h3>@unit.UnitName</h3></div><div class="unit-rent"><strong>@PropertyDisplay.Rand(unit.MonthlyRent)</strong><span>/ month</span></div></div>
+                        <div class="unit-facts"><span><svg class="icon"><use href="/images/icons.svg#bed" /></svg>@unit.Bedrooms @(unit.Bedrooms == 1 ? "bedroom" : "bedrooms")</span><span><svg class="icon"><use href="/images/icons.svg#bath" /></svg>@unit.Bathrooms @(unit.Bathrooms == 1 ? "bathroom" : "bathrooms")</span><span>Up to @unit.MaximumOccupants @(unit.MaximumOccupants == 1 ? "person" : "people")</span><span>@(unit.IsFurnished ? "Furnished" : "Unfurnished")</span></div>
+                        <p class="preserve-lines">@unit.Description</p>
+                        <dl class="unit-cost-grid"><div><dt>Monthly rent</dt><dd>@PropertyDisplay.Rand(unit.MonthlyRent)</dd></div><div><dt>Once-off deposit</dt><dd>@PropertyDisplay.Rand(unit.DepositAmount)</dd></div><div><dt>Additional / month</dt><dd>@PropertyDisplay.Rand(unit.AdditionalMonthlyCharges)</dd></div><div><dt>Monthly total</dt><dd>@PropertyDisplay.Rand(unit.MonthlyRent + unit.AdditionalMonthlyCharges)</dd></div></dl>
+                        <p class="unit-cost-note">Monthly total includes the listed additional charges. Confirm any usage-based utilities and other costs with the landlord.</p>
+                        <div class="unit-availability"><span class="availability-badge"><span class="live-dot"></span>@(unit.AvailableFrom.HasValue ? "Available from " + PropertyDisplay.Date(unit.AvailableFrom.Value) : "Marked available")</span><span>@(unit.LastAvailabilityConfirmedAt.HasValue ? "Availability last confirmed " + PropertyDisplay.Date(unit.LastAvailabilityConfirmedAt.Value) : "Availability has not been reconfirmed")</span></div>
+                        @if(unit.Amenities.Count > 0){<div class="unit-amenities">@foreach(var amenity in unit.Amenities){<span><svg class="icon"><use href="/images/icons.svg#check" /></svg>@amenity.Name</span>}</div>}
+                        @if(unit.Images.Count > 0)
+                        {
+                            <div class="unit-photo-row">@foreach(var image in unit.Images.Take(3)){var index = Model.Gallery.ToList().FindIndex(x => x.Id == image.Id && x.UnitId == unit.Id);<button type="button" data-gallery-index="@index" aria-label="View @unit.UnitName image"><img src="@Url.Action("Image", "Properties", new { id = property.Id, imageId = image.Id, unitId = unit.Id })" alt="@image.AltText" loading="lazy" data-listing-image /></button>}</div>
+                        }
+                    </article>
+                }
+                @if (property.AvailableUnitCount > property.UnitPageSize)
+                {
+                    <nav class="pagination-controls" aria-label="Unit pages">
+                        @if(property.UnitPage > 1){<a class="button button-outline" asp-action="Details" asp-route-id="@property.Id" asp-route-unitPage="@(property.UnitPage - 1)" asp-route-reviewPage="@property.ReviewPage" asp-fragment="units">Previous</a>}
+                        <span>Page @property.UnitPage of @((int)Math.Ceiling((double)property.AvailableUnitCount / property.UnitPageSize))</span>
+                        @if(property.UnitPage * property.UnitPageSize < property.AvailableUnitCount){<a class="button button-outline" asp-action="Details" asp-route-id="@property.Id" asp-route-unitPage="@(property.UnitPage + 1)" asp-route-reviewPage="@property.ReviewPage" asp-fragment="units">Next</a>}
+                    </nav>
+                }
+            </section>
+
+            <section id="amenities" class="property-section"><span class="eyebrow">The everyday essentials</span><h2>What’s at the property.</h2>
+                @if(property.Amenities.Count == 0){<p>No shared property amenities have been listed yet. Ask the landlord to confirm what is included.</p>}
+                else{<div class="property-amenities">@foreach(var amenity in property.Amenities){<span><svg class="icon"><use href="/images/icons.svg#check" /></svg>@amenity.Name</span>}</div><p class="section-note">Shared property amenities are shown here. Unit-specific features are listed with each unit.</p>}
+            </section>
+
+            <section id="location" class="property-section"><span class="eyebrow">Get a feel for the neighbourhood</span><h2>Around @property.Area.</h2><p>The marker shows an approximate area, not a private address or a confirmed viewing location.</p><div id="property-map" role="region" aria-label="Approximate property area map"></div><p id="property-map-message" class="section-note" role="status"></p><a class="text-link" asp-controller="Explore" asp-action="Index" asp-route-Location="@property.Area" asp-route-focus="@property.Id">Explore more places nearby <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a></section>
+
+            <section id="reviews" class="property-section"><div class="property-section-heading"><div><span class="eyebrow">A little perspective</span><h2>Viewing reviews.</h2></div>@if(property.AverageRating.HasValue){<div class="review-summary"><strong>@property.AverageRating.Value.ToString("0.0") / 5</strong><span>@property.ReviewCount approved @(property.ReviewCount == 1 ? "review" : "reviews")</span></div>}</div>
+                <p class="review-policy">Published reviews below are based on completed viewings. A viewing does not establish that the reviewer lived at the property.</p>
+                @if(property.ReviewCount == 0){<div class="review-empty"><svg class="icon"><use href="/images/icons.svg#home" /></svg><div><h3>No approved viewing reviews yet.</h3><p>Take your time and independently verify this place.</p></div></div>}
+                else if(property.Reviews.Count == 0){<p>There are no reviews on this page. <a asp-action="Details" asp-route-id="@property.Id" asp-route-reviewPage="1" asp-route-unitPage="@property.UnitPage" asp-fragment="reviews">Go to the first review page</a>.</p>}
+                @foreach(var review in property.Reviews){<article class="public-review"><div><span class="review-basis">Completed viewing · @review.UnitName</span><strong>@review.Rating / 5</strong></div><p class="preserve-lines">@review.Comment</p><time datetime="@review.CreatedAt.ToString("O")">@PropertyDisplay.Date(review.CreatedAt)</time></article>}
+                @if(property.ReviewCount > property.ReviewPageSize){<nav class="pagination-controls" aria-label="Review pages">@if(property.ReviewPage > 1){<a class="button button-outline" asp-action="Details" asp-route-id="@property.Id" asp-route-reviewPage="@(property.ReviewPage - 1)" asp-route-unitPage="@property.UnitPage" asp-fragment="reviews">Previous</a>}<span>Page @property.ReviewPage of @((int)Math.Ceiling((double)property.ReviewCount / property.ReviewPageSize))</span>@if(property.ReviewPage * property.ReviewPageSize < property.ReviewCount){<a class="button button-outline" asp-action="Details" asp-route-id="@property.Id" asp-route-reviewPage="@(property.ReviewPage + 1)" asp-route-unitPage="@property.UnitPage" asp-fragment="reviews">Next</a>}</nav>}
+            </section>
+        </div>
+        <aside class="property-sidebar" aria-label="Price, landlord and safety">
+            <div class="property-summary-card"><span class="eyebrow">Your space, your next move</span>@if(property.MinimumRent.HasValue){<div class="summary-price"><strong>@(property.AvailableUnitCount > 1 ? "From " : "")@PropertyDisplay.Rand(property.MinimumRent.Value)</strong><span>/ month, rent only</span></div><p>@property.AvailableUnitCount available @(property.AvailableUnitCount == 1 ? "unit" : "units"). Deposits and additional charges differ by unit.</p><a class="button button-primary" href="#units">Compare available units <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a>}else{<h2>No units available</h2><p>Check the map for another place that fits your budget.</p><a class="button button-primary" asp-controller="Explore" asp-action="Index">Explore other places</a>}<div class="preview-viewing-note">In-app viewing requests are not available in this preview.</div></div>
+            <section class="public-landlord"><div class="landlord-avatar" aria-hidden="true"><svg class="icon"><use href="/images/icons.svg#home" /></svg></div><span class="eyebrow">Listed by</span><h2>@property.Landlord.DisplayName</h2><span class="landlord-verification @(property.Landlord.IsVerified ? "is-verified" : "")">@(property.Landlord.IsVerified ? "Verified landlord" : "Unverified landlord")</span>@if(!string.IsNullOrWhiteSpace(property.Landlord.Description)){<p class="preserve-lines">@property.Landlord.Description</p>}<p class="section-note">Verification is one trust signal. Always independently check the property and the person offering it.</p></section>
+            <section class="property-safety"><svg class="icon"><use href="/images/icons.svg#shield" /></svg><h2>A safe search comes first.</h2><p>Never pay a deposit before viewing and independently verifying the property and landlord.</p><a asp-controller="Home" asp-action="Index" asp-fragment="safety">Read our safety guidance</a></section>
+        </aside>
+    </div>
+</div>
+<dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-dialog-title"><div class="gallery-dialog-header"><h2 id="gallery-dialog-title">Property images</h2><span id="gallery-count"></span><button type="button" id="close-gallery" aria-label="Close image gallery"><svg class="icon"><use href="/images/icons.svg#close" /></svg></button></div><div class="gallery-stage"><button type="button" id="previous-image" aria-label="Previous image">←</button><img id="gallery-image" alt="" /><button type="button" id="next-image" aria-label="Next image">→</button></div><p id="gallery-caption" aria-live="polite"></p><p id="gallery-image-error" role="status" hidden>This image is unavailable. Try another image or close the gallery.</p></dialog>
+<script id="property-configuration" type="application/json">@Html.Raw(JsonSerializer.Serialize(new { Model.Map, property.Latitude, property.Longitude, Model.Gallery }, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/property-details.js" asp-append-version="true" defer></script>
+}

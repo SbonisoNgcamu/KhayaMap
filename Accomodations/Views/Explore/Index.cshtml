@@ -1,0 +1,63 @@
+@model Accomodations.ViewModels.ExploreViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Explore accommodation";
+    ViewData["WideLayout"] = true;
+    ViewData["IsExplore"] = true;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/lib/leaflet.markercluster/MarkerCluster.css" />
+    <link rel="stylesheet" href="~/lib/leaflet.markercluster/MarkerCluster.Default.css" />
+}
+<div class="explore-shell" id="explore-app" data-results-url="@Url.Action("Results", "Explore")">
+    <section class="explore-tools" aria-label="Find accommodation">
+        <div class="explore-heading"><div><span class="eyebrow">Find your corner of South Africa</span><h1>A place that fits <em>your life.</em></h1></div><span class="explore-location-label"><svg class="icon"><use href="/images/icons.svg#pin" /></svg>Approximate locations</span></div>
+        <form id="search-form" class="explore-search">
+            <label class="location-field"><span class="visually-hidden">City, township or suburb</span><svg class="icon"><use href="/images/icons.svg#search" /></svg><input name="Location" id="location-input" list="explore-areas" placeholder="City, township or suburb" maxlength="120" autocomplete="off" /></label>
+            <label class="budget-field"><span>Min rent</span><div><span>R</span><input name="MinRent" type="number" min="0" max="1000000" step="1" placeholder="Any" /></div></label>
+            <label class="budget-field"><span>Max rent</span><div><span>R</span><input name="MaxRent" type="number" min="0" max="1000000" step="1" placeholder="Any" /></div></label>
+            <button class="button button-primary" type="submit">Search <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></button>
+            <button class="button button-outline filters-toggle" type="button" aria-expanded="false" aria-controls="extra-filters"><svg class="icon"><use href="/images/icons.svg#sliders" /></svg>Filters <span id="filter-count" hidden></span></button>
+        </form>
+        <datalist id="explore-areas">@foreach(var area in Model.Filters.Areas){<option value="@area.Name" />}</datalist>
+        <div class="extra-filters" id="extra-filters" hidden>
+            <label>Accommodation<select name="AccommodationTypeId" form="search-form"><option value="">Any type</option>@foreach(var type in Model.Filters.AccommodationTypes){<option value="@type.Id">@type.Name</option>}</select></label>
+            <label>Province<select name="ProvinceId" form="search-form"><option value="">All provinces</option>@foreach(var province in Model.Filters.Provinces){<option value="@province.Id">@province.Name</option>}</select></label>
+            <label>Bedrooms<select name="Bedrooms" form="search-form"><option value="">Any</option><option value="1">1 or more</option><option value="2">2 or more</option><option value="3">3 or more</option></select></label>
+            <label>Furnishing<select name="IsFurnished" form="search-form"><option value="">Either</option><option value="true">Furnished</option><option value="false">Unfurnished</option></select></label>
+            <label class="checkbox-label"><input type="checkbox" name="VerifiedOnly" value="true" form="search-form" />Verified landlord only</label>
+            <button class="text-button" type="button" id="clear-filters">Reset filters</button>
+        </div>
+        <div class="type-chips" aria-label="Popular accommodation types">
+            <button type="button" data-type="" class="filter-chip active" aria-pressed="true">All places</button>
+            @foreach(var type in Model.Filters.AccommodationTypes.Where(x=>new long[]{1,4,5,7,10}.Contains(x.Id))){<button type="button" data-type="@type.Id" class="filter-chip" aria-pressed="false">@type.Name</button>}
+            <button type="button" class="text-button locate-button" id="locate-me"><svg class="icon"><use href="/images/icons.svg#compass" /></svg>Use my location</button>
+        </div>
+        <p id="search-message" class="search-message" role="status" aria-live="polite">@Model.Error</p>
+    </section>
+    <div class="discovery-workspace">
+        <section class="results-panel" aria-labelledby="results-title">
+            <div class="results-toolbar"><div><h2 id="results-title">Looking for your next place…</h2><p id="results-subtitle">Move the map to explore a new neighbourhood.</p></div><label><span class="visually-hidden">Sort accommodation</span><select id="sort-select" name="Sort" form="search-form"><option value="0">Lowest rent</option><option value="1">Highest rent</option><option value="2">Newest</option></select></label></div>
+            <div id="results-list" class="results-list" aria-busy="true"></div>
+            <div class="pagination-controls" id="pagination" hidden><button type="button" id="previous-page" class="button button-outline">Previous</button><span id="page-label"></span><button type="button" id="next-page" class="button button-outline">Next</button></div>
+            <div class="results-safety"><svg class="icon"><use href="/images/icons.svg#shield" /></svg><p>Never pay a deposit before viewing and independently verifying the property and landlord.</p></div>
+        </section>
+        <section class="map-panel" aria-label="Accommodation map">
+            <div id="discovery-map" aria-label="Map of available accommodation" tabindex="0"></div>
+            <div class="map-top-note"><span class="live-dot"></span>Search updates as you move</div>
+            <button type="button" class="button map-reset" id="reset-map"><svg class="icon"><use href="/images/icons.svg#map" /></svg>Launch area</button>
+            <div class="map-tile-error" id="tile-error" role="status" hidden>Map tiles couldn’t load. You can still browse the listings.</div>
+            <div class="selection-preview" id="selection-preview" hidden aria-live="polite"></div>
+            <div class="map-bottom-note">Pins show approximate locations <span>·</span> <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue</a></div>
+        </section>
+    </div>
+    <button type="button" class="button button-navy mobile-view-toggle" id="mobile-view-toggle"><svg class="icon"><use href="/images/icons.svg#list" /></svg><span>Show listings</span></button>
+</div>
+<noscript><div class="notice page-container">The interactive map needs JavaScript. Browse the previews on the <a href="/">home page</a>.</div></noscript>
+<script id="map-configuration" type="application/json">@Html.Raw(JsonSerializer.Serialize(new { Model.Map, Model.Filters.Areas }, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/lib/leaflet.markercluster/leaflet.markercluster.js"></script>
+    <script src="~/js/explore.js" asp-append-version="true" defer></script>
+}

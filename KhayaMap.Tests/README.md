@@ -1,0 +1,19 @@
+# Automated checks
+
+Run from the solution root:
+
+```powershell
+dotnet test KhayaMap.Tests
+```
+
+The fixture uses SQL Server Express with Windows authentication by default. To select another SQL Server, set `KHAYAMAP_TEST_CONNECTION` in the test process environment. The fixture always replaces the configured database name with a unique `KhayaMap_Test_<guid>` name, applies the real migrations, seeds fixtures, runs relational checks, and removes only that exact database afterward. The SQL principal needs permission to create and drop its test database. Do not put passwords in source or test command arguments.
+
+Tests fail if SQL Server is unavailable; they do not silently skip relational checks or substitute the EF in-memory provider. Normal completion removes the temporary database. If the test host is forcibly terminated, inspect the leftover database name before manually cleaning it up.
+
+Coverage includes migrations/reference data, seeds, Identity admin hashing, connection policy, readiness, relational constraints and rowversion concurrency; discovery filters/grouping/privacy/pagination and the 200-pin cap; property details, unit costs, review visibility, image ownership/order/limits, private field exclusion and local image-read validation; account registration, permitted roles, hashing, lockout, revocation and private profiles; and Phase 6 landlord ownership, unit scoping, drafts, prices, availability, stale writes, submission/history, image processing and failed-upload cleanup. The combined suite has 82 cases. Review submission eligibility and viewing scheduling transitions remain in later feature phases.
+
+`LocalFileStorageTests` uses generated temporary directories and removes its own files. Gallery browser tests use the isolated database/media wrapper described in [Phase 4](../docs/phase-4-property-details.md); they never add fake photos to the development database.
+
+Account browser verification uses `./tools/browser-qa/verify-phase5.ps1` with an isolated database and trusted HTTPS certificate. See [Phase 5](../docs/phase-5-authentication.md) for the routes, session design and checks. No test account is added to the development database.
+
+Landlord browser verification uses `./tools/browser-qa/verify-phase6.ps1` with its own database and generated media directory. See [Phase 6](../docs/phase-6-landlord-management.md) for coverage and cleanup. Generated raster fixtures are explicitly labeled and never enter development listings. Run SQL tests and browser tests sequentially on memory-constrained machines; idle build servers can be released with `dotnet build-server shutdown`.

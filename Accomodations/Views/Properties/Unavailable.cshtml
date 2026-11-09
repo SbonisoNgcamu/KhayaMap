@@ -1,0 +1,10 @@
+@model Accomodations.ViewModels.PropertyUnavailableViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="property-unavailable">
+    <span class="eyebrow">Let’s get you back on track</span>
+    <h1>@Model.Title</h1>
+    <p>@Model.Message</p>
+    <a class="button button-primary" asp-controller="Explore" asp-action="Index">Back to the map <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a>
+</div>

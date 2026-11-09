@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Find affordable rooms, flats and homes across South Africa. Explore locations and compare transparent monthly rental costs with KhayaMap." />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>@ViewData["Title"] · KhayaMap</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(ViewData["IsExplore"] is true ? "explore-page" : "")">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header>
+        <nav class="navbar navbar-expand-md site-nav" aria-label="Main navigation">
+            <div class="nav-inner">
+                <a class="brand" asp-controller="Home" asp-action="Index" aria-label="KhayaMap home"><span class="brand-symbol"><svg class="icon"><use href="/images/icons.svg#home" /></svg></span>khaya<span>map</span><span class="brand-dot">.</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-menu" aria-controls="nav-menu"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#menu" /></svg>
+                </button>
+                <div id="nav-menu" class="navbar-collapse collapse justify-content-between">
+                    <ul class="navbar-nav nav-links">
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewData["IsExplore"] is true ? "active" : "")" asp-controller="Explore" asp-action="Index">Explore map</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/@("#how-it-works")">How it works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/@("#safety")">Rent safely</a>
+                        </li>
+                    </ul>
+                    @if (User.Identity?.IsAuthenticated is true)
+                    {
+                        @if (User.IsInRole("Landlord")) { <a class="nav-link" asp-controller="Landlord" asp-action="Index">Your properties</a> }
+                        <a class="button button-outline nav-landlord" asp-controller="Account" asp-action="Profile">Your account <svg class="icon"><use href="/images/icons.svg#home" /></svg></a>
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center gap-3"><a class="nav-link" asp-controller="Account" asp-action="Login">Sign in</a><a class="button button-outline nav-landlord" asp-controller="Account" asp-action="Register" asp-route-accountType="Landlord">For landlords <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a></div>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="@(ViewData["WideLayout"] is true ? "" : "page-container utility-page")">
+        <main id="main-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    @if (ViewData["IsExplore"] is not true)
+    {
+        <footer class="site-footer"><div class="page-container footer-inner"><div><a class="brand" href="/">khaya<span>map</span><span class="brand-dot">.</span></a><p>A place to call home. A fairer way to find it.</p></div><div class="footer-links"><a href="/#safety">Safety guide</a><a asp-controller="Home" asp-action="Privacy">Privacy</a><a asp-controller="Diagnostics" asp-action="Index">Service status</a><span>© @DateTime.UtcNow.Year KhayaMap</span></div></div></footer>
+    }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "Find your next home";
+    ViewData["WideLayout"] = true;
+}
+
+@model Accomodations.ViewModels.HomeDiscoveryViewModel
+<section class="hero page-container">
+    <div class="hero-copy">
+        <span class="eyebrow"><span class="live-dot"></span> A fresh start. A place of your own.</span>
+        <h1>Your next home<br />is closer than<br /><span>you think.</span><svg class="hero-spark" viewBox="0 0 50 50" aria-hidden="true"><path d="m25 0 4 17L44 7 34 23l16 4-18 5 10 15-17-10-8 13-1-18L0 26l18-4L7 7l15 10Z" fill="currentColor" /></svg></h1>
+        <p>Rooms, flats and homes for everyday South Africans. Find your place, know the costs, and skip the agent search fees.</p>
+        <a class="button button-primary" asp-controller="Explore" asp-action="Index"><svg class="icon"><use href="/images/icons.svg#map" /></svg>Explore the map <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a>
+        <div class="hero-reassurance"><svg class="icon"><use href="/images/icons.svg#check" /></svg>Free to explore <span>·</span> Clear monthly costs <span>·</span> Your next chapter</div>
+    </div>
+    <figure class="hero-art">
+        <img src="~/images/neighbourhood.svg" alt="An original neighbourhood illustration with houses and example rental price pins" width="700" height="560" fetchpriority="high" />
+        <div class="hero-note"><span class="note-icon"><svg class="icon"><use href="/images/icons.svg#home" /></svg></span><div><strong>A little space. A big new beginning.</strong><span>Find a place that fits your life.</span></div></div>
+        <figcaption>Illustration · example prices, not property photographs</figcaption>
+    </figure>
+</section>
+<section class="page-container home-search-section" aria-label="Search for accommodation">
+    <form class="home-search" asp-controller="Explore" asp-action="Index" method="get">
+        <label><span>Where do you want to live?</span><div class="input-with-icon"><svg class="icon"><use href="/images/icons.svg#pin" /></svg><input name="Location" list="home-areas" placeholder="City, township or suburb" maxlength="120" autocomplete="off" /></div></label>
+        <label><span>Monthly budget</span><div class="input-with-icon"><span class="currency-prefix">R</span><input name="MaxRent" type="number" min="0" max="1000000" step="1" placeholder="Your maximum rent" /></div></label>
+        <label><span>Your kind of place</span><select name="AccommodationTypeId"><option value="">Any accommodation</option>@foreach(var type in Model.Filters.AccommodationTypes){<option value="@type.Id">@type.Name</option>}</select></label>
+        <button class="button button-primary" type="submit"><svg class="icon"><use href="/images/icons.svg#search" /></svg>Find a place</button>
+    </form>
+    <datalist id="home-areas">@foreach(var area in Model.Filters.Areas){<option value="@area.Name" />}</datalist>
+    <p class="search-footnote">Your budget, your neighbourhood, your next move.</p>
+</section>
+<section class="page-container section-space">
+    <div class="section-heading"><div><span class="eyebrow">A place for every kind of life</span><h2>Small room? Fresh start? <em>Your call.</em></h2></div><a class="text-link" asp-controller="Explore" asp-action="Index">See all accommodation <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a></div>
+    <div class="category-grid">@foreach(var type in Model.Filters.AccommodationTypes.Take(6)){<a class="category-card" asp-controller="Explore" asp-action="Index" asp-route-AccommodationTypeId="@type.Id"><svg class="icon"><use href="/images/icons.svg#home" /></svg><span>@type.Name</span><svg class="icon category-arrow"><use href="/images/icons.svg#arrow" /></svg></a>}</div>
+</section>
+<section class="listing-section section-space"><div class="page-container">
+    <div class="section-heading"><div><span class="eyebrow">Let’s get you looking</span><h2>A few places to start.</h2><p>Compare monthly rent and the costs that come with it.</p></div><a class="text-link" asp-controller="Explore" asp-action="Index">Explore on the map <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a></div>
+    @if(Model.Error is not null){<div class="notice" role="status">@Model.Error</div>}
+    else if(Model.Listings.Count == 0){<div class="notice">No published accommodation yet. Check back as the community grows.</div>}
+    else
+    {
+        <div class="home-listings">@foreach(var listing in Model.Listings){<partial name="_ListingCard" model="listing" />}</div>
+        @if(Model.Listings.Any(x=>x.IsDemonstration)){<p class="demo-disclaimer">Development preview: fictional demonstration listings, not real rental offers. Images are illustrations.</p>}
+    }
+</div></section>
+<section id="how-it-works" class="page-container section-space">
+    <div class="section-heading"><div><span class="eyebrow">Less searching. More living.</span><h2>A new home starts with a little exploring.</h2></div></div>
+    <div class="steps-grid">
+        <article><span class="step-number">01</span><svg class="icon"><use href="/images/icons.svg#map" /></svg><h3>Find your neighbourhood</h3><p>Move around the map or search for an area. Start where life already happens.</p></article>
+        <article><span class="step-number">02</span><svg class="icon"><use href="/images/icons.svg#sliders" /></svg><h3>Make your budget work</h3><p>Filter by monthly rent and your kind of place. Compare deposits and extra charges upfront.</p></article>
+        <article><span class="step-number">03</span><svg class="icon"><use href="/images/icons.svg#shield" /></svg><h3>Take the next step safely</h3><p>View and independently verify a place before committing. Viewing requests are coming in a later release.</p></article>
+    </div>
+</section>
+<section id="safety" class="page-container section-space"><div class="safety-banner">
+    <div class="safety-symbol"><svg class="icon"><use href="/images/icons.svg#shield" /></svg></div>
+    <div><span class="eyebrow">Your peace of mind matters</span><h2>A good find starts with a safe search.</h2><p>Never pay a deposit before viewing and independently verifying the property and landlord. An approximate map pin is a starting point, not proof of a listing.</p></div>
+    <a class="button button-outline" asp-controller="Home" asp-action="Privacy">Your privacy <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a>
+</div></section>
+<section id="landlords" class="page-container section-space landlord-section">
+    <div><span class="eyebrow">Have a space to share?</span><h2>Good places deserve<br />to be found.</h2></div>
+    <div><p>Create a landlord account, add your property and photos, and share clear rental costs. Build a private draft and submit it for approval when you're ready.</p><a class="text-link" asp-controller="Landlord" asp-action="Index">Manage your properties <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a></div>
+</section>

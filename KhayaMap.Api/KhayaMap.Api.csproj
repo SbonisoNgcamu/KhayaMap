@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup>
+  <ProjectReference Include="..\KhayaMap.Application\KhayaMap.Application.csproj" />
+  <ProjectReference Include="..\KhayaMap.Infrastructure\KhayaMap.Infrastructure.csproj" />
+  <ProjectReference Include="..\KhayaMap.Shared.Contracts\KhayaMap.Shared.Contracts.csproj" />
+</ItemGroup><ItemGroup>
+  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.33">
+    <PrivateAssets>all</PrivateAssets>
+    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+  </PackageReference>
+  <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6" />
+</ItemGroup><PropertyGroup><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><UserSecretsId>KhayaMap.Api-development</UserSecretsId></PropertyGroup></Project>

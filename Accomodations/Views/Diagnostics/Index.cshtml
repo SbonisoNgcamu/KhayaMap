@@ -1,0 +1,23 @@
+@model Accomodations.ViewModels.DiagnosticsViewModel
+@{
+    ViewData["Title"] = "KhayaMap diagnostics";
+}
+<div class="py-4">
+    <h1>KhayaMap diagnostics</h1>
+    <p class="text-muted">Phase 1 · MVC to API connection</p>
+    @if (Model.Health is { } health)
+    {
+        <div class="alert alert-success" role="status">API connection successful</div>
+        <dl class="row">
+            <dt class="col-sm-3">Service</dt><dd class="col-sm-9">@health.Service</dd>
+            <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@health.Status</dd>
+            <dt class="col-sm-3">Checked (UTC)</dt><dd class="col-sm-9">@health.CheckedAtUtc.ToString("u")</dd>
+        </dl>
+        <p>This checks application liveness. Database connectivity will be added in Phase 2.</p>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">@Model.Error</div>
+    }
+    <a class="btn btn-outline-primary" asp-controller="Diagnostics" asp-action="Index">Check again</a>
+</div>

@@ -1,0 +1,20 @@
+@model KhayaMap.Shared.Contracts.Responses.LandlordDashboardResponse
+@{ ViewData["Title"] = "Your properties"; }
+@section Styles { <link rel="stylesheet" href="~/css/landlord.css" asp-append-version="true" /> }
+<section class="landlord-page">
+    <header class="landlord-heading"><div><span class="eyebrow">YOUR LANDLORD SPACE</span><h1>Good places start here.</h1><p>Manage your properties, share clear costs, and keep availability current.</p></div><a class="button button-primary" asp-action="Create">+ Add a property</a></header>
+    <div class="landlord-note">Listings stay private until approved. A landlord account or a submitted listing does not mean verification.</div>
+    <div class="landlord-section-heading"><h2>Your properties <span class="landlord-count">@Model.TotalCount</span></h2><a asp-controller="Account" asp-action="Profile">Your profile →</a></div>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="landlord-empty"><img src="~/images/listing-illustration.svg" alt="House illustration" width="260" height="160" /><h2>A new home for your listing.</h2><p>Add your property, then build it up one step at a time.<br />Your work is saved as a private draft.</p><a class="button button-primary" asp-action="Create">Create your first property</a></div>
+    }
+    else
+    {
+        <div class="landlord-cards">@foreach (var property in Model.Items)
+        {
+            <article class="landlord-card"><span class="landlord-status">@property.Status</span><h2>@property.Title</h2><p>@(string.IsNullOrWhiteSpace(property.Area) ? "Location not added yet" : property.Area)</p><dl><dt>Rental units</dt><dd>@property.UnitCount</dd><dt>Available</dt><dd>@property.AvailableUnitCount</dd></dl><a class="button button-outline" asp-action="Edit" asp-route-id="@property.Id">Manage property →</a></article>
+        }</div>
+        <nav class="landlord-pagination" aria-label="Property pages">@if(Model.Page > 1) { <a asp-action="Index" asp-route-page="@(Model.Page-1)">← Previous</a> }<span>Page @Model.Page</span>@if(Model.Page*Model.PageSize < Model.TotalCount) { <a asp-action="Index" asp-route-page="@(Model.Page+1)">Next →</a> }</nav>
+    }
+</section>

@@ -1,0 +1,18 @@
+@model Accomodations.ViewModels.LoginViewModel
+@{ ViewData["Title"] = "Sign in"; }
+@section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
+<section class="account-shell">
+    <div class="account-intro"><span class="eyebrow">YOUR NEXT CHAPTER</span><h1>Welcome home.</h1><p>Sign in to your KhayaMap account and keep your profile up to date.</p><a asp-controller="Explore" asp-action="Index">Keep exploring the map →</a></div>
+    <div class="account-panel"><h2>Sign in</h2>
+        @if (TempData["AccountMessage"] is string message) { <p class="account-notice" role="status">@message</p> }
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="account-errors" role="alert"></div>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div class="account-field"><label asp-for="Email">Email address</label><input asp-for="Email" autocomplete="username" inputmode="email" /><span asp-validation-for="Email"></span></div>
+            <div class="account-field"><label asp-for="Password"></label><input asp-for="Password" autocomplete="current-password" /><span asp-validation-for="Password"></span></div>
+            <button class="button button-primary" type="submit">Sign in →</button>
+        </form>
+        <p class="account-secondary">New here? <a asp-action="Register">Create an account</a></p>
+        <p class="account-hint">Sessions end after 30 minutes. On a shared device, sign out when you're done.</p>
+    </div>
+</section>

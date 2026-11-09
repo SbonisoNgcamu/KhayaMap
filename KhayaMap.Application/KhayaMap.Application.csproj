@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>
+  <ProjectReference Include="..\KhayaMap.Domain\KhayaMap.Domain.csproj" />
+  <ProjectReference Include="..\KhayaMap.Shared.Contracts\KhayaMap.Shared.Contracts.csproj" />
+</ItemGroup><PropertyGroup><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup></Project>
