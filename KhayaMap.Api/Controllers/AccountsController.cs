@@ -3,6 +3,7 @@ using KhayaMap.Application.Interfaces.Services;
 using KhayaMap.Shared.Contracts.Requests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -21,6 +22,8 @@ public sealed class AccountsController(IAccountService accounts) : ControllerBas
     }
 
     [HttpPost("login"), AllowAnonymous, EnableRateLimiting("accounts")]
+    [ProducesResponseType(typeof(AccessTokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var principal = await accounts.AuthenticateAsync(request, cancellationToken);

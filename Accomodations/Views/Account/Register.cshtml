@@ -3,7 +3,7 @@
 @{ ViewData["Title"] = "Create an account"; }
 @section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
 <section class="account-shell">
-    <div class="account-intro"><span class="eyebrow">A PLACE TO BELONG</span><h1>Start your next chapter.</h1><p>Looking for a place, or helping someone find one? Make yourself at home.</p><p>Explore freely without an account. Your profile is the first step toward the viewing and listing tools coming next.</p><a asp-controller="Explore" asp-action="Index">Explore available places →</a></div>
+    <div class="account-intro"><span class="eyebrow">A PLACE TO BELONG</span><h1>Start your next chapter.</h1><p>Looking for a place, or helping someone find one? Make yourself at home.</p><p>Explore freely without an account. Create a tenant account to request viewings, or a landlord account to manage your places.</p><a asp-controller="Explore" asp-action="Index">Explore available places →</a></div>
     <div class="account-panel"><h2>Create your account</h2>
         <form asp-action="Register" method="post">
             <div asp-validation-summary="ModelOnly" class="account-errors" role="alert"></div>

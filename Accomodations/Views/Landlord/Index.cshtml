@@ -4,6 +4,7 @@
 <section class="landlord-page">
     <header class="landlord-heading"><div><span class="eyebrow">YOUR LANDLORD SPACE</span><h1>Good places start here.</h1><p>Manage your properties, share clear costs, and keep availability current.</p></div><a class="button button-primary" asp-action="Create">+ Add a property</a></header>
     <div class="landlord-note">Listings stay private until approved. A landlord account or a submitted listing does not mean verification.</div>
+    <p><a asp-controller="Viewings" asp-action="Landlord">Manage viewing requests →</a> · <a asp-controller="Viewings" asp-action="Notifications">Your notifications</a></p>
     <div class="landlord-section-heading"><h2>Your properties <span class="landlord-count">@Model.TotalCount</span></h2><a asp-controller="Account" asp-action="Profile">Your profile →</a></div>
     @if (Model.Items.Count == 0)
     {

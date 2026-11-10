@@ -13,7 +13,7 @@
 <body class="@(ViewData["IsExplore"] is true ? "explore-page" : "")">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header>
-        <nav class="navbar navbar-expand-md site-nav" aria-label="Main navigation">
+        <nav class="navbar navbar-expand-xl site-nav" aria-label="Main navigation">
             <div class="nav-inner">
                 <a class="brand" asp-controller="Home" asp-action="Index" aria-label="KhayaMap home"><span class="brand-symbol"><svg class="icon"><use href="/images/icons.svg#home" /></svg></span>khaya<span>map</span><span class="brand-dot">.</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-menu" aria-controls="nav-menu"
@@ -31,6 +31,12 @@
                         <li class="nav-item">
                             <a class="nav-link" href="/@("#safety")">Rent safely</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated is true)
+                        {
+                            @if (User.IsInRole("Tenant")) { <li class="nav-item"><a class="nav-link" asp-controller="Viewings" asp-action="Index">Your viewings</a></li> }
+                            @if (User.IsInRole("Landlord")) { <li class="nav-item"><a class="nav-link" asp-controller="Viewings" asp-action="Landlord">Viewings</a></li> }
+                            <li class="nav-item"><a class="nav-link" asp-controller="Viewings" asp-action="Notifications">Updates</a></li>
+                        }
                     </ul>
                     @if (User.Identity?.IsAuthenticated is true)
                     {

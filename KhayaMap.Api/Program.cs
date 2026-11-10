@@ -1,5 +1,6 @@
 using KhayaMap.Application.Interfaces.Services;
 using KhayaMap.Infrastructure;
+using KhayaMap.Api.OpenApi;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -22,12 +23,15 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddConcurrencyLimiter("photo-uploads", limiter => { limiter.PermitLimit = 2; limiter.QueueLimit = 0; });
+    options.AddPolicy("viewing-writes", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true }));
     options.OnRejected = async (context, cancellationToken) =>
     {
         context.HttpContext.Response.Headers.RetryAfter = "60";
         context.HttpContext.Response.Headers.CacheControl = "no-store";
         await context.HttpContext.Response.WriteAsJsonAsync(new Microsoft.AspNetCore.Mvc.ProblemDetails
-        { Status = 429, Title = "Too many account attempts. Please wait a minute before trying again." }, cancellationToken);
+        { Status = 429, Title = "Too many requests. Please wait a minute before trying again." }, cancellationToken);
     };
     options.AddPolicy("accounts", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
@@ -35,11 +39,7 @@ builder.Services.AddRateLimiter(options =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options => options.SwaggerDoc("v1", new()
-{
-    Title = "KhayaMap discovery API", Version = "v1",
-    Description = "Public, published, available accommodation. Coordinates are public approximate locations. Development demonstration records are explicitly labelled."
-}));
+builder.Services.AddKhayaMapOpenApi();
 
 var app = builder.Build();
 if (initializeDatabase)
@@ -49,23 +49,19 @@ if (initializeDatabase)
     return;
 }
 app.UseExceptionHandler();
-app.Use(async (context, next) =>
-{
-    try { await next(context); }
-    catch (ListingOperationException exception) when (!context.Response.HasStarted)
-    {
-        context.Response.Clear();
-        context.Response.StatusCode = exception.StatusCode;
-        context.Response.Headers.CacheControl = "no-store";
-        await context.Response.WriteAsJsonAsync(new Microsoft.AspNetCore.Mvc.ProblemDetails
-        { Status = exception.StatusCode, Title = exception.Message }, context.RequestAborted);
-    }
-});
+app.UseMiddleware<KhayaMap.Api.Middleware.ExpectedProblemMiddleware>();
 app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "KhayaMap API v1");
+        options.DocumentTitle = "KhayaMap API explorer";
+        options.EnableFilter();
+        options.DisplayRequestDuration();
+        options.ConfigObject.PersistAuthorization = false;
+    });
 }
 if (!app.Environment.IsDevelopment())
 {
@@ -73,7 +69,6 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 app.UseRouting();
-app.UseRateLimiter();
 app.UseAuthentication();
 // Identity's opaque tokens are decrypted by the framework. Recheck the persisted security stamp
 // on every authenticated call so logout, lockout, and account removal take effect immediately.
@@ -91,6 +86,7 @@ app.Use(async (context, next) =>
     }
     await next(context);
 });
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();

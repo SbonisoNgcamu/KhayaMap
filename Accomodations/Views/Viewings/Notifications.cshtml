@@ -1,0 +1,8 @@
+@model KhayaMap.Shared.Contracts.Responses.NotificationListResponse
+@using Accomodations.ViewModels
+@{ ViewData["Title"] = "Notifications"; }
+@section Styles { <link rel="stylesheet" href="~/css/viewings.css" asp-append-version="true" /> }
+<section class="viewing-page viewing-narrow"><span class="eyebrow">STAY IN THE LOOP</span><h1>Your notifications</h1><p>@Model.UnreadCount unread. Viewing updates are shown here when you sign in; no email or SMS is sent.</p>
+@if(Model.Items.Count==0) { <div class="viewing-empty"><h2>You're all caught up.</h2><p>New viewing activity will appear here.</p></div> }
+@foreach(var item in Model.Items) { <article class="viewing-panel notification-card"><span class="viewing-status">@(item.IsRead ? "Read" : "Unread")</span><h2>@item.Title</h2><p>@item.Message</p><p class="viewing-muted">@ViewingDisplay.Time(item.CreatedAt) SAST</p>@if(item.ViewingId.HasValue) { <a asp-action="Details" asp-route-id="@item.ViewingId">Open viewing →</a> }@if(!item.IsRead) { <form asp-action="Read" asp-route-id="@item.Id" method="post"><input name="Version" type="hidden" value="@item.Version" /><button class="button button-outline" type="submit">Mark as read</button></form> }</article> }
+<nav class="viewing-pagination" aria-label="Notification pages">@if(Model.Page>1) { <a asp-action="Notifications" asp-route-page="@(Model.Page-1)">← Previous</a> }<span>Page @Model.Page</span>@if(Model.Page*Model.PageSize<Model.TotalCount) { <a asp-action="Notifications" asp-route-page="@(Model.Page+1)">Next →</a> }</nav></section>
