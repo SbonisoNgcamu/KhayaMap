@@ -1,0 +1,15 @@
+<nav class="community-tabs" aria-label="Administrator tools">
+    <a asp-controller="Admin" asp-action="Index">Overview</a>
+    <a asp-controller="Admin" asp-action="Properties" asp-route-status="PendingApproval">Listing approvals</a>
+    <a asp-controller="Admin" asp-action="Verifications" asp-route-status="Pending">Verification</a>
+    <a asp-controller="Admin" asp-action="Reports" asp-route-status="Pending">Reports</a>
+    <a asp-controller="Admin" asp-action="Users">Users</a>
+    <a asp-controller="Community" asp-action="Moderation">Community moderation</a>
+    <a asp-controller="Admin" asp-action="References" asp-route-kind="AccommodationType">Accommodation types</a>
+    <a asp-controller="Admin" asp-action="References" asp-route-kind="Amenity">Amenities</a>
+    <a asp-controller="Admin" asp-action="References" asp-route-kind="Municipality">Municipalities</a>
+    <a asp-controller="Admin" asp-action="References" asp-route-kind="Suburb">Suburbs</a>
+    <a asp-controller="Admin" asp-action="Audit">Audit history</a>
+</nav>
+@if (TempData["AdminMessage"] is string message) { <div class="viewing-success" role="status">@message</div> }
+<div asp-validation-summary="All" class="viewing-errors" role="alert"></div>

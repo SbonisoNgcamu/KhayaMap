@@ -1,5 +1,7 @@
 # Phase 8 — Community features
 
+**Current status:** Phase 8 was merged and pushed at `3c86216`. The [Phase 9 admin and trust guide](phase-9-admin-trust.md) now covers listing approval, verification, report/user moderation and management of locations, details and photos. The roadmap below records the original Phase 8 scope.
+
 Phase 8 adds private saved units, completed-viewing reviews, approved review ratings in discovery, moderated public questions and landlord replies, private listing reports, and an administrator-only community moderation screen. The original solution/projects and dependency direction remain unchanged. No NuGet package, table or migration is added.
 
 ## Roadmap

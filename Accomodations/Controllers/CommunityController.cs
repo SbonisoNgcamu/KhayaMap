@@ -88,7 +88,7 @@ public sealed class CommunityController(CommunityApiClient api, ILogger<Communit
     {
         if (ModelState.IsValid)
         {
-            try { await api.ReportAsync(await TokenAsync(), propertyId, new() { Reason = model.Reason, Description = model.Description }, ct); Saved("Your private report was recorded. Reports are not an emergency channel; review and resolution are part of the upcoming admin workflow."); return RedirectToAction(nameof(Activity), new { kind = "Report" }); }
+            try { await api.ReportAsync(await TokenAsync(), propertyId, new() { Reason = model.Reason, Description = model.Description }, ct); Saved("Your private report was recorded. An administrator can investigate it. Reports are not an emergency channel."); return RedirectToAction(nameof(Activity), new { kind = "Report" }); }
             catch (CommunityApiException e) when (FormError(e)) { }
         }
         model.Target = await api.TargetAsync(await TokenAsync(), propertyId, ct); return View(model);

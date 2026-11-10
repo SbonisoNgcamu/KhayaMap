@@ -11,9 +11,10 @@ using Microsoft.Extensions.Logging;
 
 namespace KhayaMap.Infrastructure.Listings;
 
-public sealed class LandlordService(KhayaMapDbContext db, IFileStorageService storage, ILogger<LandlordService> logger) : ILandlordService
+public class LandlordService(KhayaMapDbContext db, IFileStorageService storage, ILogger<LandlordService> logger) : ILandlordService
 {
-    private IQueryable<Property> Owned(string actor) => from p in db.Properties
+    protected KhayaMapDbContext Context => db;
+    protected virtual IQueryable<Property> Owned(string actor) => from p in db.Properties
         join landlord in db.LandlordProfiles on p.LandlordProfileId equals landlord.Id
         where landlord.UserId == actor select p;
 
@@ -231,14 +232,14 @@ public sealed class LandlordService(KhayaMapDbContext db, IFileStorageService st
             if (p.Status is not (ListingStatus.Draft or ListingStatus.Rejected)) throw new ListingOperationException(409, "Only draft or rejected listings can be submitted.");
             var issues = await SubmissionIssuesAsync(p, ct);
             if (issues.Count > 0) throw Invalid(string.Join(" ", issues));
-            Transition(actor, p, ListingStatus.PendingApproval, "Landlord submitted listing for approval.");
+            Transition(actor, p, ListingStatus.PendingApproval, "Listing submitted for approval.");
         }, ct);
 
     public Task WithdrawAsync(string actor, long id, string version, CancellationToken ct)
         => MutateAsync(actor, id, version, "PropertyWithdrawn", false, p =>
         {
             if (p.Status != ListingStatus.PendingApproval) throw new ListingOperationException(409, "Only a pending listing can be withdrawn.");
-            Transition(actor, p, ListingStatus.Draft, "Landlord withdrew listing to make changes.");
+            Transition(actor, p, ListingStatus.Draft, "Submission withdrawn to make changes.");
             return Task.CompletedTask;
         }, ct, allowPending: true);
 

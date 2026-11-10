@@ -8,7 +8,7 @@ namespace Accomodations.Services;
 public sealed class LandlordApiException(int status, string message) : Exception(message)
 { public int Status { get; } = status; }
 
-public sealed class LandlordApiClient(HttpClient client)
+public class LandlordApiClient(HttpClient client)
 {
     public Task<LandlordDashboardResponse?> MineAsync(string token, int page, CancellationToken ct)
         => SendAsync<LandlordDashboardResponse>(token, HttpMethod.Get, $"mine?page={page}", null, ct);
@@ -61,9 +61,10 @@ public sealed class LandlordApiClient(HttpClient client)
         return new(buffer.ToArray(), media);
     }
 
-    private static HttpRequestMessage Request(string token, HttpMethod method, string path)
+    protected virtual string RouteRoot => "api/v1/properties/";
+    private HttpRequestMessage Request(string token, HttpMethod method, string path)
     {
-        var request = new HttpRequestMessage(method, "api/v1/properties/" + path);
+        var request = new HttpRequestMessage(method, RouteRoot + path);
         // The collection POST needs the collection root; a trailing slash is accepted by routing.
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return request;
