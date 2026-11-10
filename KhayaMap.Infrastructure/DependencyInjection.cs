@@ -62,6 +62,11 @@ public static class DependencyInjection
         });
         services.AddScoped<IFileStorageService, LocalFileStorageService>();
         services.AddScoped<ILandlordService, KhayaMap.Infrastructure.Listings.LandlordService>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IViewingRepository, ViewingRepository>();
+        services.AddScoped<IViewingService, ViewingService>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<INotificationService, NotificationService>();
         return services;
     }
 }

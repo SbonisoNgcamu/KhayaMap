@@ -8,7 +8,7 @@
             @if (account.Landlord is not null) { <dt>Landlord verification</dt><dd>@account.Landlord.VerificationStatus</dd> }
         </dl>
         @if (account.Landlord is not null) { <p>Create and manage your properties, photos, prices and availability. Verification is reviewed separately.</p><p><a asp-controller="Landlord" asp-action="Index">Manage your properties →</a></p> }
-        else { <p>Viewing requests and saved places are planned for a later phase. You can explore the map now.</p> }
+        else { <p>Track your viewing requests and confirmed appointments.</p><p><a asp-controller="Viewings" asp-action="Index">Your viewings →</a></p> }
         <a asp-controller="Explore" asp-action="Index">Find your next place →</a>
     </div>
     <div class="account-panel"><h2>Your profile</h2>

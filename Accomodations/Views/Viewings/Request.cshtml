@@ -1,0 +1,9 @@
+@model Accomodations.ViewModels.RequestViewingViewModel
+@{ ViewData["Title"] = "Request a viewing"; var target = Model.Target!; }
+@section Styles { <link rel="stylesheet" href="~/css/viewings.css" asp-append-version="true" /> }
+<section class="viewing-page viewing-narrow"><a asp-controller="Properties" asp-action="Details" asp-route-id="@target.PropertyId">← Back to the property</a><span class="eyebrow">SEE IT FOR YOURSELF</span><h1>A first look at your next place.</h1><p>Request a time to view <strong>@target.UnitName</strong> at @target.PropertyTitle, @target.Area.</p><div class="viewing-note">A request is not a confirmed appointment. Wait for the landlord's confirmation. Never pay a viewing fee or deposit before independently verifying the property.</div>
+<form asp-action="NewRequest" asp-route-unitId="@target.RentalUnitId" method="post" class="viewing-panel"><div asp-validation-summary="All" class="viewing-errors" role="alert"></div><h2>Choose your preferred time</h2><p>All times are South African time (SAST, UTC+02:00). Choose 15 minutes to two hours between 08:00 and 18:00, within the next 90 days.</p>
+    <div class="viewing-field"><label asp-for="StartLocal">Preferred start</label><input asp-for="StartLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" /></div>
+    <div class="viewing-field"><label asp-for="EndLocal">Preferred end</label><input asp-for="EndLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" /></div>
+    <div class="viewing-field"><label asp-for="Message">Message to the landlord (optional)</label><textarea asp-for="Message" rows="4"></textarea><small>Only the viewing participants can read this. Do not include identity documents or banking information.</small></div><button class="button button-primary" type="submit">Send viewing request →</button>
+</form></section>

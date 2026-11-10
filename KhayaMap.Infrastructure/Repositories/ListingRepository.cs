@@ -1,4 +1,5 @@
 using KhayaMap.Application.Interfaces.Repositories;
+using KhayaMap.Domain.Entities;
 using KhayaMap.Domain.Enums;
 using KhayaMap.Infrastructure.Data;
 using KhayaMap.Shared.Contracts.Requests;
@@ -13,7 +14,15 @@ public sealed class ListingRepository(KhayaMapDbContext db, PublicListingVisibil
 {
     public const int MaximumMapMarkers = 200;
 
-    private IQueryable<ListingSummaryDto> BuildQuery(ListingSearchRequest request)
+    private sealed class Candidate
+    {
+        public RentalUnit Unit { get; init; } = null!;
+        public Property Property { get; init; } = null!;
+        public string LocalityText { get; init; } = string.Empty;
+        public VerificationStatus VerificationStatus { get; init; }
+    }
+
+    private IQueryable<Candidate> BuildCandidates(ListingSearchRequest request)
     {
         var units = db.RentalUnits.AsNoTracking().Where(x => x.Status == UnitStatus.Published && x.IsAvailable);
         if (request.MinRent.HasValue) units = units.Where(x => x.MonthlyRent >= request.MinRent.Value);
@@ -22,7 +31,7 @@ public sealed class ListingRepository(KhayaMapDbContext db, PublicListingVisibil
         if (request.Bedrooms.HasValue) units = units.Where(x => x.Bedrooms >= request.Bedrooms);
         if (request.IsFurnished.HasValue) units = units.Where(x => x.IsFurnished == request.IsFurnished);
 
-        var candidates =
+        return
             from unit in units
             join property in db.Properties.AsNoTracking() on unit.PropertyId equals property.Id
             join address in db.Addresses.AsNoTracking() on property.AddressId equals address.Id
@@ -43,38 +52,48 @@ public sealed class ListingRepository(KhayaMapDbContext db, PublicListingVisibil
                     municipality.Name.Contains(request.Location) || province.Name.Contains(request.Location))
                 && (!request.South.HasValue || property.PublicLatitude >= request.South && property.PublicLatitude <= request.North
                     && property.PublicLongitude >= request.West && property.PublicLongitude <= request.East)
-            select new { unit, property, address.LocalityText, landlord.VerificationStatus, TypeName = type.Name };
+            select new Candidate { Unit = unit, Property = property, LocalityText = address.LocalityText,
+                VerificationStatus = landlord.VerificationStatus };
+    }
 
+    private IQueryable<ListingSummaryDto> BuildQuery(IQueryable<Candidate> candidates)
+    {
         // Group before pagination: one physical property, cheapest matching available unit.
         // Only deliberately public coordinates and locality text enter this projection.
-        var grouped = candidates.GroupBy(x => new
+        var aggregates = candidates.GroupBy(x => new { x.Property.Id, x.Property.Title, x.LocalityText,
+            x.Property.PublicLatitude, x.Property.PublicLongitude, x.Property.IsDemonstration,
+            x.Property.PublishedAt, x.VerificationStatus }).Select(g => new
         {
-            x.property.Id, x.property.Title, x.LocalityText, x.property.PublicLatitude,
-            x.property.PublicLongitude, x.property.IsDemonstration, x.property.PublishedAt, x.VerificationStatus
-        }).Select(g => new ListingSummaryDto
-        {
-            PropertyId = g.Key.Id, Title = g.Key.Title, Area = g.Key.LocalityText,
-            Latitude = g.Key.PublicLatitude, Longitude = g.Key.PublicLongitude,
-            IsDemonstration = g.Key.IsDemonstration, IsVerified = g.Key.VerificationStatus == VerificationStatus.Verified,
-            PublishedAt = g.Key.PublishedAt!.Value,
-            MonthlyRent = g.Min(x => x.unit.MonthlyRent), MaximumRent = g.Max(x => x.unit.MonthlyRent),
-            AvailableUnitCount = g.Count(),
-            RentalUnitId = g.OrderBy(x => x.unit.MonthlyRent).ThenBy(x => x.unit.Id).Select(x => x.unit.Id).First(),
-            AccommodationType = g.OrderBy(x => x.unit.MonthlyRent).ThenBy(x => x.unit.Id).Select(x => x.TypeName).First(),
-            Bedrooms = g.OrderBy(x => x.unit.MonthlyRent).ThenBy(x => x.unit.Id).Select(x => x.unit.Bedrooms).First(),
-            Bathrooms = g.OrderBy(x => x.unit.MonthlyRent).ThenBy(x => x.unit.Id).Select(x => x.unit.Bathrooms).First(),
-            DepositAmount = g.OrderBy(x => x.unit.MonthlyRent).ThenBy(x => x.unit.Id).Select(x => x.unit.DepositAmount).First(),
-            AdditionalMonthlyCharges = g.OrderBy(x => x.unit.MonthlyRent).ThenBy(x => x.unit.Id).Select(x => x.unit.AdditionalMonthlyCharges).First(),
-            IsFurnished = g.OrderBy(x => x.unit.MonthlyRent).ThenBy(x => x.unit.Id).Select(x => x.unit.IsFurnished).First()
+            Property = g.Key, MinimumRent = g.Min(x => x.Unit.MonthlyRent),
+            MaximumRent = g.Max(x => x.Unit.MonthlyRent), Count = g.Count(),
+            UnitId = g.OrderBy(x => x.Unit.MonthlyRent).ThenBy(x => x.Unit.Id).Select(x => x.Unit.Id).First()
         });
 
-        return grouped;
+        // Select one cheapest unit ID, then join its details once. Count and map queries
+        // do not use this lookup at all.
+        return from summary in aggregates
+               join unit in db.RentalUnits.AsNoTracking() on summary.UnitId equals unit.Id
+               join type in db.AccommodationTypes.AsNoTracking() on unit.AccommodationTypeId equals type.Id
+               select new ListingSummaryDto
+               {
+                   PropertyId = summary.Property.Id, Title = summary.Property.Title, Area = summary.Property.LocalityText,
+                   Latitude = summary.Property.PublicLatitude, Longitude = summary.Property.PublicLongitude,
+                   IsDemonstration = summary.Property.IsDemonstration, IsVerified = summary.Property.VerificationStatus == VerificationStatus.Verified,
+                   PublishedAt = summary.Property.PublishedAt!.Value,
+                   MonthlyRent = summary.MinimumRent, MaximumRent = summary.MaximumRent, AvailableUnitCount = summary.Count,
+                   RentalUnitId = unit.Id, AccommodationType = type.Name,
+                   Bedrooms = unit.Bedrooms, Bathrooms = unit.Bathrooms,
+                   DepositAmount = unit.DepositAmount, AdditionalMonthlyCharges = unit.AdditionalMonthlyCharges,
+                   IsFurnished = unit.IsFurnished
+               };
     }
 
     public async Task<ListingSearchResponse> SearchAsync(ListingSearchRequest request, CancellationToken cancellationToken)
     {
-        var grouped = BuildQuery(request);
-        var count = await grouped.CountAsync(cancellationToken);
+        var candidates = BuildCandidates(request);
+        // Counting properties does not require the cheapest-unit lookup used for display.
+        var count = await candidates.Select(x => x.Property.Id).Distinct().CountAsync(cancellationToken);
+        var grouped = BuildQuery(candidates);
         var ordered = request.Sort switch
         {
             ListingSort.RentDescending => grouped.OrderByDescending(x => x.MonthlyRent).ThenBy(x => x.PropertyId),
@@ -82,18 +101,22 @@ public sealed class ListingRepository(KhayaMapDbContext db, PublicListingVisibil
             _ => grouped.OrderBy(x => x.MonthlyRent).ThenBy(x => x.PropertyId)
         };
         var items = await ordered.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToListAsync(cancellationToken);
-        var map = await LoadMarkersAsync(grouped, cancellationToken);
+        var map = await LoadMarkersAsync(candidates, cancellationToken);
         return new ListingSearchResponse(items, count, request.Page, request.PageSize,
             map.Markers, map.MapLimitReached);
     }
 
     public Task<MapSearchResponse> SearchMapAsync(ListingSearchRequest request, CancellationToken cancellationToken) =>
-        LoadMarkersAsync(BuildQuery(request), cancellationToken);
+        LoadMarkersAsync(BuildCandidates(request), cancellationToken);
 
-    private static async Task<MapSearchResponse> LoadMarkersAsync(IQueryable<ListingSummaryDto> query, CancellationToken cancellationToken)
+    private static async Task<MapSearchResponse> LoadMarkersAsync(IQueryable<Candidate> candidates, CancellationToken cancellationToken)
     {
-        var markers = await query.OrderBy(x => x.PropertyId).Select(x => new MapListingDto(x.PropertyId,
-            x.Latitude, x.Longitude, x.MonthlyRent, x.AvailableUnitCount, x.Title, x.Area, x.IsDemonstration))
+        // Map pins need aggregates, never a cheapest-unit detail lookup.
+        var markers = await candidates.GroupBy(x => new { x.Property.Id, x.Property.PublicLatitude,
+            x.Property.PublicLongitude, x.Property.Title, x.LocalityText, x.Property.IsDemonstration })
+            .OrderBy(g => g.Key.Id).Select(g => new MapListingDto(g.Key.Id,
+                g.Key.PublicLatitude, g.Key.PublicLongitude, g.Min(x => x.Unit.MonthlyRent), g.Count(),
+                g.Key.Title, g.Key.LocalityText, g.Key.IsDemonstration))
             .Take(MaximumMapMarkers + 1).ToListAsync(cancellationToken);
         return new MapSearchResponse(markers.Take(MaximumMapMarkers).ToArray(), markers.Count > MaximumMapMarkers);
     }

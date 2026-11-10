@@ -1,0 +1,23 @@
+@model Accomodations.ViewModels.ViewingDetailsViewModel
+@using Accomodations.ViewModels
+@{ var v = Model.Viewing; var now = DateTimeOffset.UtcNow; ViewData["Title"] = "Viewing request"; }
+@section Styles { <link rel="stylesheet" href="~/css/viewings.css" asp-append-version="true" /> }
+<section class="viewing-page viewing-narrow"><a asp-action="@(v.IsLandlordView ? "Landlord" : "Index")">← Viewing requests</a><span class="eyebrow">YOUR VIEWING REQUEST</span><h1>@v.PropertyTitle</h1><p>@v.UnitName · @v.OtherPartyName</p>
+@if(TempData["ViewingMessage"] is string message) { <div class="viewing-success" role="status">@message</div> }
+<div asp-validation-summary="All" class="viewing-errors" role="alert"></div>
+<article class="viewing-panel"><span class="viewing-status" data-status="@v.Status">@v.Status</span><h2>@(v.ConfirmedStartTime.HasValue ? "Viewing arrangements" : "Requested time")</h2><p class="viewing-time">@ViewingDisplay.Time(v.ConfirmedStartTime ?? v.PreferredStartTime)<br />to @ViewingDisplay.Time(v.ConfirmedEndTime ?? v.PreferredEndTime)</p><p>South African time · SAST · UTC+02:00</p>
+@if(v.Status == "Pending") { <div class="viewing-note">This request is pending. It is not a confirmed appointment.</div> }
+@if(v.Status == "Confirmed") { <div class="viewing-note">Confirm the meeting arrangements directly before travelling. The public map is approximate; this page does not automatically reveal a private address.</div> }
+@if(v.TenantMessage is not null) { <h3>Tenant's message</h3><p class="viewing-message">@v.TenantMessage</p> }
+@if(v.LandlordResponse is not null) { <h3>Landlord's response</h3><p class="viewing-message">@v.LandlordResponse</p> }
+<a asp-action="Details" asp-route-id="@v.Id">Reload current request</a>
+</article>
+@if(v.IsLandlordView && v.Status is "Pending" or "Confirmed")
+{
+    <form asp-action="Decision" asp-route-id="@v.Id" method="post" class="viewing-panel"><h2>Manage this request</h2><input asp-for="Action.Version" type="hidden" /><div class="viewing-field"><label asp-for="Action.Decision">Action</label><select asp-for="Action.Decision"><option value="">Choose an action</option>@if(v.Status == "Pending") { @if(v.PreferredStartTime > now) { <option value="Confirm">Confirm the requested time</option> }<option value="Decline">Decline request</option> }<option value="Cancel">Cancel viewing</option>@if(v.Status == "Confirmed" && v.ConfirmedEndTime <= now) { <option value="Complete">Mark viewing completed</option> }</select></div><div class="viewing-field"><label asp-for="Action.Response">Response to the tenant (optional)</label><textarea asp-for="Action.Response" rows="4"></textarea></div><p>Confirmation accepts the exact requested time. Completion is available after the confirmed end and records a viewing, not proof of tenancy.</p><button class="button button-primary" type="submit">Update request</button></form>
+}
+else if(!v.IsLandlordView && ViewingDisplay.CanCancel(v, now))
+{
+    <form asp-action="Cancel" asp-route-id="@v.Id" method="post" class="viewing-panel"><input name="Version" type="hidden" value="@v.Version" /><h2>Plans changed?</h2><p>Cancelling lets the landlord know you won't be attending.</p><button class="button button-outline" type="submit">Cancel viewing request</button></form>
+}
+<p class="viewing-safety">Never pay a viewing fee. Independently verify the property and landlord before making any payment.</p></section>

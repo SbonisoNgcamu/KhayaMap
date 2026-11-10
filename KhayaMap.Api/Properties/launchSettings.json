@@ -3,13 +3,15 @@
   "profiles": {
     "https": {
       "commandName": "Project",
-      "launchBrowser": false,
+      "launchBrowser": true,
+      "launchUrl": "swagger",
       "applicationUrl": "https://localhost:7081;http://localhost:5081",
       "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
     },
     "http": {
       "commandName": "Project",
-      "launchBrowser": false,
+      "launchBrowser": true,
+      "launchUrl": "swagger",
       "applicationUrl": "https://localhost:7081;http://localhost:5081",
       "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
     }

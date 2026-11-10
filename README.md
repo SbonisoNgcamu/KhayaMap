@@ -1,6 +1,8 @@
-# KhayaMap — Phase 6
+# KhayaMap — Phase 7
 
-South African accommodation platform. Phase 6 adds the landlord dashboard and seven-step property editor: private location, rental units, prices, amenities, availability, processed photo uploads and submission for approval. Tenant/landlord accounts and public discovery are preserved. Later admin tools will approve listings and manage locations, house details and photos.
+South African accommodation platform. Phase 7 adds tenant viewing requests/history, landlord scheduling and decisions, private in-app notifications, explicit status rules, and concurrent overlap protection. Existing property management, accounts and discovery are preserved. Later admin tools will approve listings and manage locations, house details and photos.
+
+See the [Phase 7 guide](docs/phase-7-viewing-requests.md) for the roadmap, maintainable layer boundaries, scheduling policy, privacy, routes and verification. Tenant viewings are at `/Viewings`, landlord management at `/Viewings/Landlord`, and notifications at `/Notifications`. Only published non-demo units accept requests; new listing approval remains in Phase 9.
 
 See the [Phase 6 guide](docs/phase-6-landlord-management.md) for the workflow, API routes, storage, state rules, limits and verification. Landlords can open `/Landlord` after signing in. Submission keeps a listing private until approval; administrator approval is planned for Phase 9.
 
@@ -35,6 +37,8 @@ The API is the composition root for Application services and Infrastructure impl
 The xUnit test project exercises actual SQL Server migrations and relational behavior against uniquely named temporary databases. See [test instructions](KhayaMap.Tests/README.md).
 
 ## Run locally
+
+The API includes [Swagger UI and bearer-token testing](docs/api-explorer.md) at https://localhost:7081/swagger in Development. Sign in through `/api/v1/auth/login`, then paste the returned `accessToken` into **Authorize** to test protected endpoints.
 
 From this directory, restore tools and build. On a fresh machine, follow the database initialization command in the Phase 2 guide before starting the API:
 
