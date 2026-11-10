@@ -5,6 +5,7 @@
 <section class="viewing-page viewing-narrow"><a asp-action="@(v.IsLandlordView ? "Landlord" : "Index")">← Viewing requests</a><span class="eyebrow">YOUR VIEWING REQUEST</span><h1>@v.PropertyTitle</h1><p>@v.UnitName · @v.OtherPartyName</p>
 @if(TempData["ViewingMessage"] is string message) { <div class="viewing-success" role="status">@message</div> }
 <div asp-validation-summary="All" class="viewing-errors" role="alert"></div>
+@if (!v.IsLandlordView && v.Status == "Completed") { <p><a class="button button-primary" asp-controller="Community" asp-action="WriteReview" asp-route-viewingId="@v.Id">Review this completed viewing</a></p> }
 <article class="viewing-panel"><span class="viewing-status" data-status="@v.Status">@v.Status</span><h2>@(v.ConfirmedStartTime.HasValue ? "Viewing arrangements" : "Requested time")</h2><p class="viewing-time">@ViewingDisplay.Time(v.ConfirmedStartTime ?? v.PreferredStartTime)<br />to @ViewingDisplay.Time(v.ConfirmedEndTime ?? v.PreferredEndTime)</p><p>South African time · SAST · UTC+02:00</p>
 @if(v.Status == "Pending") { <div class="viewing-note">This request is pending. It is not a confirmed appointment.</div> }
 @if(v.Status == "Confirmed") { <div class="viewing-note">Confirm the meeting arrangements directly before travelling. The public map is approximate; this page does not automatically reveal a private address.</div> }

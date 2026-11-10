@@ -14,6 +14,7 @@ public sealed class ListingSearchRequest : IValidatableObject
     [Range(0, 20)] public int? Bedrooms { get; set; }
     public bool? IsFurnished { get; set; }
     public bool VerifiedOnly { get; set; }
+    [Range(1, 5)] public int? MinimumRating { get; set; }
     [EnumDataType(typeof(ListingSort))] public ListingSort Sort { get; set; }
     [Range(1, 10000)] public int Page { get; set; } = 1;
     [Range(1, 24)] public int PageSize { get; set; } = 12;

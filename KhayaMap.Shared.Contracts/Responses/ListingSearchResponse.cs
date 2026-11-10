@@ -19,6 +19,8 @@ public sealed class ListingSummaryDto
     public bool IsFurnished { get; set; }
     public bool IsVerified { get; set; }
     public bool IsDemonstration { get; set; }
+    public int ReviewCount { get; set; }
+    public double? AverageRating { get; set; }
     public DateTimeOffset PublishedAt { get; set; }
 }
 

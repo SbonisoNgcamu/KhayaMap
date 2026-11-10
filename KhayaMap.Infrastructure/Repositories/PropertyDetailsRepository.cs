@@ -82,19 +82,21 @@ public sealed class PropertyDetailsRepository(KhayaMapDbContext db, PublicListin
                 .Select(x => Image(propertyId, x.Id, unit.Id, x.AltText)).ToArray();
         }
 
-        var reviews = from review in db.Reviews.AsNoTracking()
-            join viewing in db.ViewingRequests on review.ViewingRequestId equals viewing.Id
-            join unit in db.RentalUnits on viewing.RentalUnitId equals unit.Id
-            where unit.PropertyId == propertyId && unit.Status == UnitStatus.Published
-                && review.Status == ContentStatus.Approved && viewing.Status == ViewingStatus.Completed
-            select new { review.Id, review.Rating, review.Comment, review.CreatedAt, unit.UnitName };
+        var reviews = from review in PublicReviewQueries.ForPublishedUnits(db)
+            where review.PropertyId == propertyId
+            select new { review.Id, review.Rating, review.Comment, review.CreatedAt, review.UnitName,
+                Response = (from response in db.ReviewResponses
+                            join p in db.Properties on review.PropertyId equals p.Id
+                            join l in db.LandlordProfiles on p.LandlordProfileId equals l.Id
+                            where response.ReviewId == review.Id && response.Status == ContentStatus.Approved && response.LandlordUserId == l.UserId
+                            select response.ResponseText).FirstOrDefault() };
         result.ReviewCount = await reviews.CountAsync(cancellationToken);
         result.AverageRating = await reviews.Select(x => (double?)x.Rating).AverageAsync(cancellationToken);
         result.ReviewPage = request.ReviewPage;
         result.ReviewPageSize = ReviewPageSize;
         result.Reviews = await reviews.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
             .Skip((request.ReviewPage - 1) * ReviewPageSize).Take(ReviewPageSize)
-            .Select(x => new PublicReviewDto(x.Id, x.UnitName, x.Rating, x.Comment, x.CreatedAt)).ToListAsync(cancellationToken);
+            .Select(x => new PublicReviewDto(x.Id, x.UnitName, x.Rating, x.Comment, x.CreatedAt, x.Response)).ToListAsync(cancellationToken);
         return result;
     }
 

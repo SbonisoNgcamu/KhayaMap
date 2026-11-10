@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace Accomodations.Controllers;
 
 [Route("Properties")]
-public sealed class PropertiesController(IPropertyDetailsApiClient client, IOptions<MapOptions> map,
+public sealed class PropertiesController(IPropertyDetailsApiClient client, CommunityApiClient community, IOptions<MapOptions> map,
     ILogger<PropertiesController> logger) : Controller
 {
     [HttpGet("{id:long}")]
@@ -30,9 +30,15 @@ public sealed class PropertiesController(IPropertyDetailsApiClient client, IOpti
             var gallery = property.Images.Concat(property.Units.SelectMany(x => x.Images)).Select(image =>
                 new GalleryImageViewModel(image.Id, image.RentalUnitId, image.AltText,
                     Url.Action(nameof(Image), "Properties", new { id, imageId = image.Id, unitId = image.RentalUnitId })!)).ToArray();
-            return View(new PropertyDetailsViewModel(property, map.Value, gallery));
+            var questions = await community.QuestionsAsync(id, request.QuestionPage, cancellationToken);
+            return View(new PropertyDetailsViewModel(property, map.Value, gallery, questions));
         }
-        catch (Exception exception) when (ExploreController.IsApiFailure(exception, cancellationToken))
+        catch (CommunityApiException exception) when (exception.Status == 404)
+        {
+            Response.StatusCode = 404;
+            return View("Unavailable", new PropertyUnavailableViewModel("This place is no longer available", "Open Explore for currently published places."));
+        }
+        catch (Exception exception) when (ExploreController.IsApiFailure(exception, cancellationToken) || exception is CommunityApiException)
         {
             logger.LogWarning("Property details are unavailable ({ErrorType}).", exception.GetType().Name);
             Response.StatusCode = StatusCodes.Status503ServiceUnavailable;

@@ -1,0 +1,9 @@
+@model KhayaMap.Shared.Contracts.Responses.CommunityPage<KhayaMap.Shared.Contracts.Responses.FavouriteResponse>
+@using Accomodations.ViewModels
+@{ ViewData["Title"] = "Your saved places"; }
+@section Styles { <link rel="stylesheet" href="~/css/viewings.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/community.css" asp-append-version="true" /> }
+<section class="viewing-page"><span class="eyebrow">KEEP YOUR OPTIONS CLOSE</span><h1>Your saved places.</h1><p>A shortlist for your next chapter. Saving a unit does not reserve it or guarantee availability.</p>
+<partial name="_CommunityNav" />
+@if (Model.Items.Count == 0) { <div class="viewing-empty"><h2>Room for a few favourites.</h2><p>Save available units from their property page and compare them here.</p><a class="button button-primary" asp-controller="Explore" asp-action="Index">Explore the map</a></div> }
+<div class="viewing-cards">@foreach (var item in Model.Items) { <article class="viewing-panel"><span class="viewing-status">@(item.IsAvailable ? "Marked available" : "Currently unavailable")</span><h2>@item.Title</h2><p>@item.UnitName</p>@if (item.IsAvailable) { <p>@item.Area · <strong>@PropertyDisplay.Rand(item.MonthlyRent!.Value) / month</strong> rent only</p><a class="button button-outline" asp-controller="Properties" asp-action="Details" asp-route-id="@item.PropertyId" asp-fragment="units">Compare costs and details</a> }<form asp-action="RemoveFavourite" asp-route-unitId="@item.UnitId" method="post" class="community-action"><button class="button button-outline" type="submit">Remove saved unit</button></form></article> }</div>
+<nav class="viewing-pagination" aria-label="Saved place pages">@if (Model.Page > 1) { <a asp-route-page="@(Model.Page - 1)">Previous</a> }<span>Page @Model.Page · @Model.TotalCount saved</span>@if (Model.Page * Model.PageSize < Model.TotalCount) { <a asp-route-page="@(Model.Page + 1)">Next</a> }</nav></section>

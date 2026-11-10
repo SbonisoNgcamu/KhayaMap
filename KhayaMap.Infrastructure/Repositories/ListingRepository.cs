@@ -30,6 +30,12 @@ public sealed class ListingRepository(KhayaMapDbContext db, PublicListingVisibil
         if (request.AccommodationTypeId.HasValue) units = units.Where(x => x.AccommodationTypeId == request.AccommodationTypeId);
         if (request.Bedrooms.HasValue) units = units.Where(x => x.Bedrooms >= request.Bedrooms);
         if (request.IsFurnished.HasValue) units = units.Where(x => x.IsFurnished == request.IsFurnished);
+        if (request.MinimumRating.HasValue)
+        {
+            var ratedProperties = PublicReviewQueries.ForPublishedUnits(db).GroupBy(x => x.PropertyId)
+                .Where(g => g.Average(x => (double)x.Rating) >= request.MinimumRating.Value).Select(g => g.Key);
+            units = units.Where(x => ratedProperties.Contains(x.PropertyId));
+        }
 
         return
             from unit in units
@@ -101,6 +107,12 @@ public sealed class ListingRepository(KhayaMapDbContext db, PublicListingVisibil
             _ => grouped.OrderBy(x => x.MonthlyRent).ThenBy(x => x.PropertyId)
         };
         var items = await ordered.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToListAsync(cancellationToken);
+        var propertyIds = items.Select(x => x.PropertyId).ToArray();
+        var ratings = await PublicReviewQueries.ForPublishedUnits(db).Where(x => propertyIds.Contains(x.PropertyId))
+            .GroupBy(x => x.PropertyId).Select(g => new { PropertyId = g.Key, Count = g.Count(), Average = g.Average(x => (double)x.Rating) })
+            .ToDictionaryAsync(x => x.PropertyId, cancellationToken);
+        foreach (var item in items)
+            if (ratings.TryGetValue(item.PropertyId, out var rating)) { item.ReviewCount = rating.Count; item.AverageRating = rating.Average; }
         var map = await LoadMarkersAsync(candidates, cancellationToken);
         return new ListingSearchResponse(items, count, request.Page, request.PageSize,
             map.Markers, map.MapLimitReached);

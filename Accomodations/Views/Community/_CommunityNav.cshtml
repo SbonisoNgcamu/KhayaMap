@@ -1,0 +1,14 @@
+<nav class="community-tabs" aria-label="Community tools">
+    @if (User.IsInRole("Tenant"))
+    {
+        <a asp-controller="Community" asp-action="Favourites">Saved places</a>
+        <a asp-controller="Community" asp-action="Reviews">Review a viewing</a>
+        <a asp-controller="Community" asp-action="Activity" asp-route-kind="Review">Your reviews</a>
+        <a asp-controller="Community" asp-action="Activity" asp-route-kind="Question">Your questions</a>
+        <a asp-controller="Community" asp-action="Activity" asp-route-kind="Report">Your reports</a>
+    }
+    @if (User.IsInRole("Landlord")) { <a asp-controller="Community" asp-action="Landlord">Questions &amp; reviews</a> }
+    @if (User.IsInRole("Administrator")) { <a asp-controller="Community" asp-action="Moderation">Community moderation</a> }
+</nav>
+@if (TempData["CommunityMessage"] is string message) { <div class="viewing-success" role="status">@message</div> }
+<div asp-validation-summary="All" class="viewing-errors" role="alert"></div>

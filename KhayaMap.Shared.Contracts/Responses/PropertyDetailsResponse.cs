@@ -30,7 +30,7 @@ public sealed class PropertyDetailsResponse
 public sealed record PublicLandlordDto(string DisplayName, string? Description, bool IsVerified);
 public sealed record AmenityDto(long Id, string Name);
 public sealed record ListingImageDto(long Id, long? RentalUnitId, string AltText, string Url);
-public sealed record PublicReviewDto(long Id, string UnitName, int Rating, string Comment, DateTimeOffset CreatedAt);
+public sealed record PublicReviewDto(long Id, string UnitName, int Rating, string Comment, DateTimeOffset CreatedAt, string? LandlordResponse = null);
 
 public sealed class RentalUnitDetailsDto
 {

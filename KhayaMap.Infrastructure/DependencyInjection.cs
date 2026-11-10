@@ -67,6 +67,8 @@ public static class DependencyInjection
         services.AddScoped<IViewingService, ViewingService>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<ICommunityRepository, CommunityRepository>();
+        services.AddScoped<ICommunityService, CommunityService>();
         return services;
     }
 }
