@@ -30,4 +30,6 @@ Swagger UI and the OpenAPI document remain enabled only in Development. Authoriz
 
 Configuration follows [Swashbuckle's security documentation](https://github.com/domaindrivendev/Swashbuckle.AspNetCore/blob/v9.0.6/README.md#add-security-definitions-and-requirements).
 
+Phase 8 adds the `Favourites` and `Community` groups. Public approved questions are anonymous; submission and private histories require Tenant, landlord replies require Landlord, and the community moderation queue/decisions require Administrator. See the [community guide](phase-8-community.md) for eligibility and moderation rules. Reports cannot be resolved through these endpoints yet; that belongs to Phase 9.
+
 Verified on 9 November 2026: solution build succeeded with zero warnings/errors; the Swagger document and actual UI authorization/HTTP execution checks passed, followed by the complete viewing browser flow. Verification servers and generated databases were cleaned up. The normal API was left stopped to avoid locking future builds.

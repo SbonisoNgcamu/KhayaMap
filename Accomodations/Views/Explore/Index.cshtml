@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
     <link rel="stylesheet" href="~/lib/leaflet.markercluster/MarkerCluster.css" />
     <link rel="stylesheet" href="~/lib/leaflet.markercluster/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
 }
 <div class="explore-shell" id="explore-app" data-results-url="@Url.Action("Results", "Explore")">
     <section class="explore-tools" aria-label="Find accommodation">
@@ -26,6 +27,7 @@
             <label>Province<select name="ProvinceId" form="search-form"><option value="">All provinces</option>@foreach(var province in Model.Filters.Provinces){<option value="@province.Id">@province.Name</option>}</select></label>
             <label>Bedrooms<select name="Bedrooms" form="search-form"><option value="">Any</option><option value="1">1 or more</option><option value="2">2 or more</option><option value="3">3 or more</option></select></label>
             <label>Furnishing<select name="IsFurnished" form="search-form"><option value="">Either</option><option value="true">Furnished</option><option value="false">Unfurnished</option></select></label>
+            <label>Viewing rating<select name="MinimumRating" form="search-form"><option value="">Any rating</option><option value="3">3 / 5 or higher</option><option value="4">4 / 5 or higher</option><option value="5">5 / 5</option></select></label>
             <label class="checkbox-label"><input type="checkbox" name="VerifiedOnly" value="true" form="search-form" />Verified landlord only</label>
             <button class="text-button" type="button" id="clear-filters">Reset filters</button>
         </div>

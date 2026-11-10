@@ -4,7 +4,7 @@ namespace Accomodations.ViewModels;
 
 public sealed record GalleryImageViewModel(long Id, long? UnitId, string AltText, string Url);
 public sealed record PropertyDetailsViewModel(PropertyDetailsResponse Property, MapOptions Map,
-    IReadOnlyList<GalleryImageViewModel> Gallery);
+    IReadOnlyList<GalleryImageViewModel> Gallery, CommunityPage<PublicQuestionResponse>? Questions = null);
 public sealed record PropertyUnavailableViewModel(string Title, string Message);
 
 public static class PropertyDisplay

@@ -10,6 +10,7 @@
 @section Styles {
     <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
     <link rel="stylesheet" href="~/css/property-details.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
 }
 <div class="page-container property-page">
     <nav class="property-breadcrumb" aria-label="Breadcrumb"><a asp-controller="Explore" asp-action="Index">Explore map</a><span>/</span><a asp-controller="Explore" asp-action="Index" asp-route-Location="@property.Area">@property.Area</a><span>/</span><span>This place</span></nav>
@@ -33,7 +34,7 @@
 
     <div class="property-columns">
         <div class="property-main-column">
-            <nav class="property-section-nav" aria-label="Property sections"><a href="#about">Overview</a><a href="#units">Available units</a><a href="#amenities">Amenities</a><a href="#location">Location</a><a href="#reviews">Reviews</a></nav>
+            <nav class="property-section-nav" aria-label="Property sections"><a href="#about">Overview</a><a href="#units">Available units</a><a href="#amenities">Amenities</a><a href="#location">Location</a><a href="#reviews">Reviews</a><a href="#questions">Questions</a></nav>
             <section id="about" class="property-section"><span class="eyebrow">Room for a new beginning</span><h2>Get to know this place.</h2><p class="preserve-lines">@property.Description</p><div class="property-dates"><span>Listed @PropertyDisplay.Date(property.PublishedAt)</span><span>Updated @PropertyDisplay.Date(property.UpdatedAt)</span></div></section>
 
             <section id="units" class="property-section">
@@ -43,6 +44,14 @@
                 @foreach (var unit in property.Units)
                 {
                     <article class="unit-detail-card" id="unit-@unit.Id">
+                        @if (!property.IsDemonstration && User.IsInRole("Tenant"))
+                        {
+                            <form asp-controller="Community" asp-action="SaveFavourite" asp-route-unitId="@unit.Id" method="post" class="community-save"><button class="button button-outline" type="submit">Save unit to favourites</button></form>
+                        }
+                        else if (!property.IsDemonstration && User.Identity?.IsAuthenticated is not true)
+                        {
+                            <a class="text-link" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Url.Action("Details", "Properties", new { id = property.Id }) + "#units")">Sign in to save this unit</a>
+                        }
                         @if (!property.IsDemonstration && (User.Identity?.IsAuthenticated is not true || User.IsInRole("Tenant"))) { <a class="button button-primary" asp-controller="Viewings" asp-action="NewRequest" asp-route-unitId="@unit.Id">Request a viewing</a> }
                         else if (!property.IsDemonstration) { <p class="section-note">Viewing requests are available through a tenant account.</p> }
                         else { <p class="section-note">Viewing requests are unavailable for fictional demonstration listings.</p> }
@@ -80,11 +89,21 @@
                 <p class="review-policy">Published reviews below are based on completed viewings. A viewing does not establish that the reviewer lived at the property.</p>
                 @if(property.ReviewCount == 0){<div class="review-empty"><svg class="icon"><use href="/images/icons.svg#home" /></svg><div><h3>No approved viewing reviews yet.</h3><p>Take your time and independently verify this place.</p></div></div>}
                 else if(property.Reviews.Count == 0){<p>There are no reviews on this page. <a asp-action="Details" asp-route-id="@property.Id" asp-route-reviewPage="1" asp-route-unitPage="@property.UnitPage" asp-fragment="reviews">Go to the first review page</a>.</p>}
-                @foreach(var review in property.Reviews){<article class="public-review"><div><span class="review-basis">Completed viewing · @review.UnitName</span><strong>@review.Rating / 5</strong></div><p class="preserve-lines">@review.Comment</p><time datetime="@review.CreatedAt.ToString("O")">@PropertyDisplay.Date(review.CreatedAt)</time></article>}
+                @foreach(var review in property.Reviews){<article class="public-review"><div><span class="review-basis">Completed viewing · @review.UnitName</span><strong>@review.Rating / 5</strong></div><p class="preserve-lines">@review.Comment</p>@if (review.LandlordResponse is not null) { <div class="community-reply"><strong>Landlord's response</strong><p class="preserve-lines">@review.LandlordResponse</p></div> }<time datetime="@review.CreatedAt.ToString("O")">@PropertyDisplay.Date(review.CreatedAt)</time></article>}
                 @if(property.ReviewCount > property.ReviewPageSize){<nav class="pagination-controls" aria-label="Review pages">@if(property.ReviewPage > 1){<a class="button button-outline" asp-action="Details" asp-route-id="@property.Id" asp-route-reviewPage="@(property.ReviewPage - 1)" asp-route-unitPage="@property.UnitPage" asp-fragment="reviews">Previous</a>}<span>Page @property.ReviewPage of @((int)Math.Ceiling((double)property.ReviewCount / property.ReviewPageSize))</span>@if(property.ReviewPage * property.ReviewPageSize < property.ReviewCount){<a class="button button-outline" asp-action="Details" asp-route-id="@property.Id" asp-route-reviewPage="@(property.ReviewPage + 1)" asp-route-unitPage="@property.UnitPage" asp-fragment="reviews">Next</a>}</nav>}
+            </section>
+            <section id="questions" class="property-section"><span class="eyebrow">THE EVERYDAY DETAILS</span><h2>Questions &amp; answers.</h2><p>Only approved questions and landlord answers appear here. Keep personal information and viewing arrangements private.</p>
+                @if (!property.IsDemonstration && (User.Identity?.IsAuthenticated is not true || User.IsInRole("Tenant"))) { <a class="button button-outline" asp-controller="Community" asp-action="Ask" asp-route-propertyId="@property.Id">Ask about this place</a> }
+                @if (Model.Questions is { } questions)
+                {
+                    @if (questions.Items.Count == 0) { <p>No approved questions on this page yet.</p> }
+                    @foreach (var question in questions.Items) { <article class="community-public-question"><h3>@question.Text</h3>@if (question.Answer is not null) { <div class="community-reply"><strong>Landlord's answer</strong><p>@question.Answer</p></div> } else { <p class="section-note">No approved landlord answer yet.</p> }</article> }
+                    <nav class="pagination-controls" aria-label="Question pages">@if (questions.Page > 1) { <a asp-route-id="@property.Id" asp-route-questionPage="@(questions.Page - 1)" asp-route-unitPage="@property.UnitPage" asp-route-reviewPage="@property.ReviewPage" asp-fragment="questions">Previous questions</a> }@if (questions.TotalCount > 0) { <span>Page @questions.Page · @questions.TotalCount questions</span> }@if (questions.Page * questions.PageSize < questions.TotalCount) { <a asp-route-id="@property.Id" asp-route-questionPage="@(questions.Page + 1)" asp-route-unitPage="@property.UnitPage" asp-route-reviewPage="@property.ReviewPage" asp-fragment="questions">Next questions</a> }</nav>
+                }
             </section>
         </div>
         <aside class="property-sidebar" aria-label="Price, landlord and safety">
+            @if (!property.IsDemonstration && (User.Identity?.IsAuthenticated is not true || User.IsInRole("Tenant"))) { <p><a class="text-link" asp-controller="Community" asp-action="Report" asp-route-propertyId="@property.Id">Report a concern about this listing</a></p> }
             <div class="property-summary-card"><span class="eyebrow">Your space, your next move</span>@if(property.MinimumRent.HasValue){<div class="summary-price"><strong>@(property.AvailableUnitCount > 1 ? "From " : "")@PropertyDisplay.Rand(property.MinimumRent.Value)</strong><span>/ month, rent only</span></div><p>@property.AvailableUnitCount available @(property.AvailableUnitCount == 1 ? "unit" : "units"). Deposits and additional charges differ by unit.</p><a class="button button-primary" href="#units">Compare available units <svg class="icon"><use href="/images/icons.svg#arrow" /></svg></a>}else{<h2>No units available</h2><p>Check the map for another place that fits your budget.</p><a class="button button-primary" asp-controller="Explore" asp-action="Index">Explore other places</a>}<div class="preview-viewing-note">Choose an available unit to request a viewing. A request stays pending until the landlord confirms it.</div></div>
             <section class="public-landlord"><div class="landlord-avatar" aria-hidden="true"><svg class="icon"><use href="/images/icons.svg#home" /></svg></div><span class="eyebrow">Listed by</span><h2>@property.Landlord.DisplayName</h2><span class="landlord-verification @(property.Landlord.IsVerified ? "is-verified" : "")">@(property.Landlord.IsVerified ? "Verified landlord" : "Unverified landlord")</span>@if(!string.IsNullOrWhiteSpace(property.Landlord.Description)){<p class="preserve-lines">@property.Landlord.Description</p>}<p class="section-note">Verification is one trust signal. Always independently check the property and the person offering it.</p></section>
             <section class="property-safety"><svg class="icon"><use href="/images/icons.svg#shield" /></svg><h2>A safe search comes first.</h2><p>Never pay a deposit before viewing and independently verifying the property and landlord.</p><a asp-controller="Home" asp-action="Index" asp-fragment="safety">Read our safety guidance</a></section>

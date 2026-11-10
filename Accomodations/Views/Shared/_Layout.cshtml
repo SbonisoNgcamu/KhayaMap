@@ -33,6 +33,8 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated is true)
                         {
+                            @if (User.IsInRole("Tenant")) { <li class="nav-item"><a class="nav-link" asp-controller="Community" asp-action="Favourites">Saved places</a></li> }
+                            @if (User.IsInRole("Administrator")) { <li class="nav-item"><a class="nav-link" asp-controller="Community" asp-action="Moderation">Moderation</a></li> }
                             @if (User.IsInRole("Tenant")) { <li class="nav-item"><a class="nav-link" asp-controller="Viewings" asp-action="Index">Your viewings</a></li> }
                             @if (User.IsInRole("Landlord")) { <li class="nav-item"><a class="nav-link" asp-controller="Viewings" asp-action="Landlord">Viewings</a></li> }
                             <li class="nav-item"><a class="nav-link" asp-controller="Viewings" asp-action="Notifications">Updates</a></li>

@@ -68,7 +68,7 @@
             chip.classList.toggle('active', active);
             chip.setAttribute('aria-pressed', String(active));
         });
-        const count = ['AccommodationTypeId', 'ProvinceId', 'Bedrooms', 'IsFurnished']
+        const count = ['AccommodationTypeId', 'ProvinceId', 'Bedrooms', 'IsFurnished', 'MinimumRating']
             .filter(name => form.elements[name].value !== '').length + Number(form.elements.VerifiedOnly.checked);
         const badge = document.getElementById('filter-count');
         badge.textContent = count;
@@ -77,10 +77,10 @@
 
     function cardMarkup(item) {
         return `<article class="listing-card ${item.propertyId === selectedId ? 'is-selected' : ''}" data-property-id="${item.propertyId}">
-            <div class="listing-image"><img src="/images/listing-illustration.svg" alt="House illustration; not a property photograph" loading="lazy" width="640" height="380"><span class="image-caption">Illustration · ${item.isDemonstration ? 'demo property' : 'photo unavailable'}</span><span class="type-badge">${escapeHtml(item.accommodationType)}</span></div>
+            <div class="listing-image"><img src="/images/listing-illustration.svg" alt="House illustration; not a property photograph" loading="lazy" width="640" height="380"><span class="image-caption">Illustration · ${item.isDemonstration ? 'demo property' : 'photo unavailable'}</span><span class="type-badge">${escapeHtml(item.accommodationType)}</span>${!item.isDemonstration ? `<a class="listing-save" href="/Properties/${item.propertyId}#unit-${item.rentalUnitId}" aria-label="Open ${escapeHtml(title(item))} to save a unit">${icon('heart')}</a>` : ''}</div>
             <div class="listing-content"><div class="listing-location">${icon('pin')}${escapeHtml(item.area)}<span class="tiny-tag">${item.isDemonstration ? 'DEMO' : 'Available'}</span></div><h3>${escapeHtml(title(item))}</h3>
             <div class="listing-facts"><span>${icon('bed')}${item.bedrooms} bed</span><span>${icon('bath')}${item.bathrooms} bath</span><span>${item.isFurnished ? 'Furnished' : 'Unfurnished'}</span></div>
-            <div class="listing-price"><strong>${price(item)}</strong><span>/ month</span></div><p class="listing-costs">Deposit ${currency(item.depositAmount)} · additional ${currency(item.additionalMonthlyCharges)}/month${item.availableUnitCount > 1 ? '<br>Costs shown for the lowest-priced matching unit.' : ''}</p>
+            <p class="listing-costs">${item.reviewCount > 0 ? `${Number(item.averageRating).toFixed(1)} / 5 · ${item.reviewCount} approved viewing ${item.reviewCount === 1 ? 'review' : 'reviews'}` : 'No approved viewing reviews yet'}</p><div class="listing-price"><strong>${price(item)}</strong><span>/ month</span></div><p class="listing-costs">Deposit ${currency(item.depositAmount)} · additional ${currency(item.additionalMonthlyCharges)}/month${item.availableUnitCount > 1 ? '<br>Costs shown for the lowest-priced matching unit.' : ''}</p>
             <div class="listing-bottom"><span class="landlord-status">${item.isVerified ? 'Verified landlord' : 'Unverified landlord'}</span><a class="details-link" href="/Properties/${item.propertyId}">View details ${icon('arrow')}</a><button type="button" data-show-property="${item.propertyId}" aria-label="Show ${escapeHtml(title(item))} on map">Show on map</button></div></div></article>`;
     }
 

@@ -1,6 +1,8 @@
-# KhayaMap — Phase 7
+# KhayaMap — Phase 8
 
-South African accommodation platform. Phase 7 adds tenant viewing requests/history, landlord scheduling and decisions, private in-app notifications, explicit status rules, and concurrent overlap protection. Existing property management, accounts and discovery are preserved. Later admin tools will approve listings and manage locations, house details and photos.
+South African accommodation platform. Phase 8 adds private saved units, moderated completed-viewing reviews/ratings, public questions and landlord replies, private reports and a focused administrator community queue. Existing property management, accounts, discovery and viewing workflows are preserved. Phase 9 will add the broader administrator/trust tools, listing approvals, report resolution and management of locations, house details and photos.
+
+See the [Phase 8 guide](docs/phase-8-community.md) for policies, boundaries, routes and verification. Tenant tools begin at `/Community/Favourites`, landlord responses at `/Community/Landlord`, and administrator community moderation at `/Community/Moderation`.
 
 See the [Phase 7 guide](docs/phase-7-viewing-requests.md) for the roadmap, maintainable layer boundaries, scheduling policy, privacy, routes and verification. Tenant viewings are at `/Viewings`, landlord management at `/Viewings/Landlord`, and notifications at `/Notifications`. Only published non-demo units accept requests; new listing approval remains in Phase 9.
 
