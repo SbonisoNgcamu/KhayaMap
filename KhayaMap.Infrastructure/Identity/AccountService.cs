@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using KhayaMap.Application.Interfaces.Services;
 using KhayaMap.Domain.Entities;
+using KhayaMap.Domain.Enums;
 using KhayaMap.Infrastructure.Data;
 using KhayaMap.Shared.Contracts.Requests;
 using KhayaMap.Shared.Contracts.Responses;
@@ -113,6 +114,21 @@ public sealed class AccountService(KhayaMapDbContext db, UserManager<Application
         {
             if (string.IsNullOrWhiteSpace(request.LandlordDisplayName)) return AccountUpdateResult.Invalid;
             if (!Matches(landlord.RowVersion, request.LandlordVersion)) return AccountUpdateResult.Conflict;
+            var verificationDetailsChanged = landlord.DisplayName != request.LandlordDisplayName.Trim() ||
+                landlord.Description != TrimOrNull(request.LandlordDescription) || landlord.ContactPhone != TrimOrNull(request.LandlordContactPhone);
+            if (verificationDetailsChanged && landlord.VerificationStatus is VerificationStatus.Pending or VerificationStatus.Verified)
+            {
+                // A badge/queued decision applies to the checked profile, not to later replacement details.
+                landlord.VerificationStatus = VerificationStatus.Unverified;
+                var requests = await db.LandlordVerificationRequests.Where(x => x.LandlordProfileId == landlord.Id &&
+                    (x.Status == VerificationStatus.Pending || x.Status == VerificationStatus.Verified)).ToListAsync(cancellationToken);
+                foreach (var verification in requests)
+                {
+                    verification.Status = VerificationStatus.Unverified; verification.ReviewedAt = DateTimeOffset.UtcNow;
+                    verification.ReviewedByUserId = null; verification.RejectionReason = "Landlord profile details changed. Request independent verification again.";
+                }
+                db.AuditLogs.Add(new AuditLog { ActorUserId = userId, Action = "VerificationResetByProfileChange", EntityType = "LandlordProfile", EntityId = landlord.Id.ToString() });
+            }
             landlord.DisplayName = request.LandlordDisplayName.Trim();
             landlord.Description = TrimOrNull(request.LandlordDescription);
             landlord.ContactPhone = TrimOrNull(request.LandlordContactPhone);

@@ -1,12 +1,14 @@
-# KhayaMap — Phase 8
+# KhayaMap — Phase 9
 
-South African accommodation platform. Phase 8 adds private saved units, moderated completed-viewing reviews/ratings, public questions and landlord replies, private reports and a focused administrator community queue. Existing property management, accounts, discovery and viewing workflows are preserved. Phase 9 will add the broader administrator/trust tools, listing approvals, report resolution and management of locations, house details and photos.
+South African accommodation platform. Phase 9 adds the administrator dashboard, listing approval, landlord verification, private report resolution, account suspension, reference data management and administrative editing of house details, locations and photos.
 
-See the [Phase 8 guide](docs/phase-8-community.md) for policies, boundaries, routes and verification. Tenant tools begin at `/Community/Favourites`, landlord responses at `/Community/Landlord`, and administrator community moderation at `/Community/Moderation`.
+See the [Phase 9 admin and trust guide](docs/phase-9-admin-trust.md) for administrator setup, approval steps, architecture, routes and verification. Open `/Admin` after signing in as an administrator. Phase 8 is merged and pushed to main at `3c86216`; Phase 9 is merged into `main`; its implementation branch is `feature/admin-trust`. Phase 10 is release and controlled-pilot preparation.
 
-See the [Phase 7 guide](docs/phase-7-viewing-requests.md) for the roadmap, maintainable layer boundaries, scheduling policy, privacy, routes and verification. Tenant viewings are at `/Viewings`, landlord management at `/Viewings/Landlord`, and notifications at `/Notifications`. Only published non-demo units accept requests; new listing approval remains in Phase 9.
+See the [Phase 8 guide](docs/phase-8-community.md) for favourites, completed-viewing reviews/ratings, questions/replies and community moderation.
 
-See the [Phase 6 guide](docs/phase-6-landlord-management.md) for the workflow, API routes, storage, state rules, limits and verification. Landlords can open `/Landlord` after signing in. Submission keeps a listing private until approval; administrator approval is planned for Phase 9.
+See the [Phase 7 guide](docs/phase-7-viewing-requests.md) for the roadmap, maintainable layer boundaries, scheduling policy, privacy, routes and verification. Tenant viewings are at `/Viewings`, landlord management at `/Viewings/Landlord`, and notifications at `/Notifications`. Only published non-demo units accept requests; new listings can now be reviewed and approved through the Phase 9 administrator workspace.
+
+See the [Phase 6 guide](docs/phase-6-landlord-management.md) for the workflow, API routes, storage, state rules, limits and verification. Landlords can open `/Landlord` after signing in. Submission keeps a listing private until approval; administrator approval is available through the Phase 9 workspace.
 
 See the [Phase 5 guide](docs/phase-5-authentication.md) for account routes, security decisions, HTTPS setup, verification and deployment limits. Account pages require HTTPS; start both applications with their HTTPS profiles.
 

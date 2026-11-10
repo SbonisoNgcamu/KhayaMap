@@ -11,7 +11,7 @@
         else if (User.IsInRole("Tenant")) { <p>Track your viewing requests and confirmed appointments.</p><p><a asp-controller="Viewings" asp-action="Index">Your viewings →</a></p> }
         <a asp-controller="Explore" asp-action="Index">Find your next place →</a>
         @if (User.IsInRole("Tenant")) { <p><a asp-controller="Community" asp-action="Favourites">Saved places</a> · <a asp-controller="Community" asp-action="Activity">Your community activity</a></p> }
-        @if (User.IsInRole("Administrator")) { <p><a asp-controller="Community" asp-action="Moderation">Community moderation →</a></p> }
+        @if (User.IsInRole("Administrator")) { <p><a asp-controller="Admin" asp-action="Index">Administrator workspace →</a></p> }
     </div>
     <div class="account-panel"><h2>Your profile</h2>
         @if (TempData["AccountMessage"] is string message) { <p class="account-notice" role="status">@message</p> }

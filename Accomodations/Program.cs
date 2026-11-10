@@ -82,6 +82,16 @@ builder.Services.AddHttpClient<CommunityApiClient>((services, client) =>
     client.BaseAddress = new Uri(services.GetRequiredService<IOptions<AccountApiOptions>>().Value.BaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(20);
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddHttpClient<AdminApiClient>((services, client) =>
+{
+    client.BaseAddress = new Uri(services.GetRequiredService<IOptions<AccountApiOptions>>().Value.BaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddHttpClient<AdminListingApiClient>((services, client) =>
+{
+    client.BaseAddress = new Uri(services.GetRequiredService<IOptions<AccountApiOptions>>().Value.BaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
 builder.Services.AddOptions<MapOptions>().BindConfiguration("Map").ValidateDataAnnotations()
     .Validate(options => options.TileUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
         && options.TileUrl.Contains("{z}") && options.TileUrl.Contains("{x}") && options.TileUrl.Contains("{y}"),

@@ -69,6 +69,9 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<ICommunityRepository, CommunityRepository>();
         services.AddScoped<ICommunityService, CommunityService>();
+        services.AddScoped<IAdminListingService, KhayaMap.Infrastructure.Listings.AdminListingService>();
+        services.AddScoped<IAdminRepository, AdminRepository>();
+        services.AddScoped<IAdminService, AdminService>();
         return services;
     }
 }

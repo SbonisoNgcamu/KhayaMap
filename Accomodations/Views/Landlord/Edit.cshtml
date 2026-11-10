@@ -9,6 +9,7 @@
 }
 @section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /><link rel="stylesheet" href="~/css/landlord.css" asp-append-version="true" /> }
 <section class="landlord-page">
+    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "AdminEditor") { <div class="landlord-note">Administrator editor. Changes are attributed to your account and published content requires approval again. <a asp-controller="Admin" asp-action="Property" asp-route-id="@p.Id">Return to listing review →</a></div> }
     <a class="landlord-back" asp-action="Index">← Your properties</a>
     <header class="landlord-heading"><div><span class="eyebrow">BUILD YOUR LISTING</span><h1>@p.Info.Title</h1><p>Saved as <strong>@p.Status</strong>. You can return to any step.</p></div><a class="button button-outline" asp-action="Edit" asp-route-id="@p.Id" asp-route-step="@Model.Step">Reload saved version</a></header>
     @if (TempData["LandlordMessage"] is string message) { <div class="landlord-success" role="status">@message</div> }
@@ -21,7 +22,7 @@
     {
         <h2>@(p.Status == "PendingApproval" ? "Your listing is awaiting approval." : "This listing is currently restricted.")</h2>
         <p>Submitted information is protected from changes while it is being reviewed. Your listing is not published by submitting it.</p>
-        @if (p.Status == "PendingApproval") { <form asp-action="Withdraw" asp-route-id="@p.Id" method="post"><input name="Version" type="hidden" value="@p.Info.Version" /><button class="button button-outline" type="submit">Withdraw submission to edit</button></form><p class="landlord-small">Administrator approval tools are planned for the admin phase.</p> }
+        @if (p.Status == "PendingApproval") { <form asp-action="Withdraw" asp-route-id="@p.Id" method="post"><input name="Version" type="hidden" value="@p.Info.Version" /><button class="button button-outline" type="submit">Withdraw submission to edit</button></form><p class="landlord-small">An administrator can review submitted listings in the admin workspace.</p> }
     }
     else if(Model.Step == 1)
     {

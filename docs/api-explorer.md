@@ -18,7 +18,7 @@ Stop the running API with **Ctrl+C** before rebuilding. Start MVC separately whe
 
 Public discovery and registration/login do not require authorization. HTTP 401 means sign-in is required or the token is invalid/expired/revoked; HTTP 403 means the signed-in account lacks permission. Ownership checks still apply, and foreign private resources can return 404.
 
-**Try it out executes real requests against the selected API instance.** Creating accounts, changing listings and managing viewings changes that instance's database. Viewing creation still requires a published non-demo unit; Swagger cannot approve a listing or grant roles.
+**Try it out executes real requests against the selected API instance.** Creating accounts, changing listings and managing viewings changes that instance's database. Viewing creation still requires a published non-demo unit; Phase 9 administrator endpoints can approve eligible submitted listings when authorized; Swagger does not grant roles.
 
 ## Maintenance and verification
 
@@ -30,6 +30,8 @@ Swagger UI and the OpenAPI document remain enabled only in Development. Authoriz
 
 Configuration follows [Swashbuckle's security documentation](https://github.com/domaindrivendev/Swashbuckle.AspNetCore/blob/v9.0.6/README.md#add-security-definitions-and-requirements).
 
-Phase 8 adds the `Favourites` and `Community` groups. Public approved questions are anonymous; submission and private histories require Tenant, landlord replies require Landlord, and the community moderation queue/decisions require Administrator. See the [community guide](phase-8-community.md) for eligibility and moderation rules. Reports cannot be resolved through these endpoints yet; that belongs to Phase 9.
+Phase 8 adds the `Favourites` and `Community` groups. Public approved questions are anonymous; submission and private histories require Tenant, landlord replies require Landlord, and the community moderation queue/decisions require Administrator. See the [community guide](phase-8-community.md) for eligibility and moderation rules. Phase 9 adds separate Administrator-only report investigation/resolution endpoints.
 
 Verified on 9 November 2026: solution build succeeded with zero warnings/errors; the Swagger document and actual UI authorization/HTTP execution checks passed, followed by the complete viewing browser flow. Verification servers and generated databases were cleaned up. The normal API was left stopped to avoid locking future builds.
+
+Phase 9 adds the administrator dashboard, listing moderation and shared property editor, landlord verification, reports, users, audit and reference-data operations under `/api/v1/admin`. Landlords request and view verification under `/api/v1/landlord/verification`. See the [admin and trust guide](phase-9-admin-trust.md) for provisioning a separate administrator through local User Secrets, versioned decisions and privacy boundaries. The Phase 9 browser wrapper checks administrative OpenAPI security metadata and actual role enforcement.
