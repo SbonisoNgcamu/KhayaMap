@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Sign in"; }
 @section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
 <section class="account-shell">
-    <div class="account-intro"><span class="eyebrow">YOUR NEXT CHAPTER</span><h1>Welcome home.</h1><p>Sign in to your KhayaMap account and keep your profile up to date.</p><a asp-controller="Explore" asp-action="Index">Keep exploring the map →</a></div>
+    <div class="account-intro"><span class="eyebrow">YOUR NEXT CHAPTER</span><h1>Welcome home.</h1><p>Sign in to your Eduze account and keep your profile up to date.</p><a asp-controller="Explore" asp-action="Index">Keep exploring the map →</a></div>
     <div class="account-panel"><h2>Sign in</h2>
         @if (TempData["AccountMessage"] is string message) { <p class="account-notice" role="status">@message</p> }
         <form asp-action="Login" method="post">
