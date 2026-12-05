@@ -9,6 +9,10 @@ on:
       - 'main'
   workflow_dispatch:
 
+concurrency:
+  group: eduze-api-production
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: windows-latest
@@ -54,6 +58,21 @@ jobs:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_25887576EEFE49248EF72241119170FA }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_2762D3D5C137420F9AE4573EEA5BC48E }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_A2A409C108EA4973B59D71B13FD253C3 }}
+
+      - name: Apply database migrations and initialize roles
+        shell: pwsh
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          DOTNET_ENVIRONMENT: Production
+          ConnectionStrings__KhayaMap: ${{ secrets.AZURE_SQL_CONNECTION_STRING }}
+          DevelopmentSeed__IncludeDemoListings: 'false'
+          DevelopmentSeed__Admin__Enabled: 'false'
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:ConnectionStrings__KhayaMap)) {
+            throw "AZURE_SQL_CONNECTION_STRING secret is missing."
+          }
+          & .\KhayaMap.Api.exe --initialize-database
+          if ($LASTEXITCODE -ne 0) { throw "Database initialization failed." }
 
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
