@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Find affordable rooms, flats and homes across South Africa. Explore locations and compare transparent monthly rental costs with KhayaMap." />
+    <meta name="description" content="Find affordable rooms, flats and homes across South Africa. Explore locations and compare transparent monthly rental costs with Eduze." />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>@ViewData["Title"] · KhayaMap</title>
+    <title>@ViewData["Title"] · Eduze</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
@@ -15,7 +15,7 @@
     <header>
         <nav class="navbar navbar-expand-xl site-nav" aria-label="Main navigation">
             <div class="nav-inner">
-                <a class="brand" asp-controller="Home" asp-action="Index" aria-label="KhayaMap home"><span class="brand-symbol"><svg class="icon"><use href="/images/icons.svg#home" /></svg></span>khaya<span>map</span><span class="brand-dot">.</span></a>
+                <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Eduze home"><span class="brand-symbol"><svg class="icon"><use href="/images/icons.svg#home" /></svg></span>edu<span>ze</span><span class="brand-dot">.</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-menu" aria-controls="nav-menu"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#menu" /></svg>
@@ -61,7 +61,7 @@
 
     @if (ViewData["IsExplore"] is not true)
     {
-        <footer class="site-footer"><div class="page-container footer-inner"><div><a class="brand" href="/">khaya<span>map</span><span class="brand-dot">.</span></a><p>A place to call home. A fairer way to find it.</p></div><div class="footer-links"><a href="/#safety">Safety guide</a><a asp-controller="Home" asp-action="Privacy">Privacy</a><a asp-controller="Diagnostics" asp-action="Index">Service status</a><span>© @DateTime.UtcNow.Year KhayaMap</span></div></div></footer>
+        <footer class="site-footer"><div class="page-container footer-inner"><div><a class="brand" href="/">edu<span>ze</span><span class="brand-dot">.</span></a><p>A place to call home. A fairer way to find it.</p></div><div class="footer-links"><a href="/#safety">Safety guide</a><a asp-controller="Home" asp-action="Privacy">Privacy</a><a asp-controller="Diagnostics" asp-action="Index">Service status</a><span>© @DateTime.UtcNow.Year Eduze</span></div></div></footer>
     }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
