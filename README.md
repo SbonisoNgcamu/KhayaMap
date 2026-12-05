@@ -1,4 +1,6 @@
-# KhayaMap — Phase 9
+# Eduze — Phase 9
+
+Eduze (formerly KhayaMap) retains the existing technical project names and configuration keys for compatibility.
 
 South African accommodation platform. Phase 9 adds the administrator dashboard, listing approval, landlord verification, private report resolution, account suspension, reference data management and administrative editing of house details, locations and photos.
 
