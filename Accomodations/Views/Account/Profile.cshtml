@@ -3,7 +3,7 @@
 @{ ViewData["Title"] = "Your profile"; var account = (AccountResponse)ViewData["Account"]!; }
 @section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
 <section class="account-shell profile-shell">
-    <div class="account-intro"><span class="eyebrow">YOUR KHAYAMAP</span><h1>A little about you.</h1><p>Keep your contact details current so you're ready for what comes next.</p>
+    <div class="account-intro"><span class="eyebrow">YOUR FIND MY SPACE</span><h1>A little about you.</h1><p>Keep your contact details current so you're ready for what comes next.</p>
         <dl class="account-facts"><dt>Signed in as</dt><dd>@account.Email</dd><dt>Account</dt><dd>@string.Join(", ", account.Roles)</dd>
             @if (account.Landlord is not null) { <dt>Landlord verification</dt><dd>@account.Landlord.VerificationStatus</dd> }
         </dl>
