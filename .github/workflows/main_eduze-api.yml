@@ -8,6 +8,11 @@ on:
     branches:
       - 'main'
   workflow_dispatch:
+    inputs:
+      bootstrap_admin:
+        description: Create the first production administrator
+        type: boolean
+        default: false
 
 concurrency:
   group: eduze-api-production
@@ -67,6 +72,9 @@ jobs:
           ConnectionStrings__KhayaMap: ${{ secrets.AZURE_SQL_CONNECTION_STRING }}
           DevelopmentSeed__IncludeDemoListings: 'false'
           DevelopmentSeed__Admin__Enabled: 'false'
+          AdminSeed__Enabled: ${{ inputs.bootstrap_admin == true }}
+          AdminSeed__Email: ${{ inputs.bootstrap_admin && secrets.EDUZE_ADMIN_EMAIL || '' }}
+          AdminSeed__Password: ${{ inputs.bootstrap_admin && secrets.EDUZE_ADMIN_PASSWORD || '' }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:ConnectionStrings__KhayaMap)) {
             throw "AZURE_SQL_CONNECTION_STRING secret is missing."
