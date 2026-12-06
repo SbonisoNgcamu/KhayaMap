@@ -1,4 +1,4 @@
-name: Build Eduze Android APK
+name: Build Find My Space Android APK
 on:
   push:
     branches: [main]
@@ -62,5 +62,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FindMySpace-Android-APK
-          path: ${{ runner.temp }}/download/Eduze-preview.apk
+          path: ${{ runner.temp }}/download/FindMySpace-preview.apk
           if-no-files-found: error
