@@ -35,6 +35,9 @@ jobs:
           $p = "$env:RUNNER_TEMP/Eduze.Mobile"
           Remove-Item "$p/MainPage.xaml", "$p/MainPage.xaml.cs"
           Copy-Item Eduze.Mobile/MainPage.cs "$p/MainPage.cs"
+          Copy-Item Eduze.Mobile/Brand/appicon.svg "$p/Resources/AppIcon/appicon.svg"
+          Copy-Item Eduze.Mobile/Brand/appiconfg.svg "$p/Resources/AppIcon/appiconfg.svg"
+          Copy-Item Eduze.Mobile/Brand/splash.svg "$p/Resources/Splash/splash.svg"
           [xml]$project = Get-Content "$p/Eduze.Mobile.csproj"
           foreach ($node in @($project.SelectNodes("//TargetFrameworks | //TargetFramework"))) {
             if ($node -is [System.Xml.XmlElement]) { $node.ParentNode.RemoveChild($node) | Out-Null }
@@ -45,6 +48,7 @@ jobs:
             $el = $project.CreateElement($pair.Key); $el.InnerText = $pair.Value; $group.AppendChild($el) | Out-Null
           }
           $project.Project.AppendChild($group) | Out-Null
+          foreach ($node in @($project.SelectNodes("//MauiIcon | //MauiSplashScreen"))) { $node.SetAttribute("Color", "#6334C8") }
           $project.Save("$p/Eduze.Mobile.csproj")
       - name: Build test-signed APK
         shell: pwsh
