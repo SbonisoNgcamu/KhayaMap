@@ -19,12 +19,16 @@ public sealed class DatabaseInitializer(
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         var includeDemo = ReadFlag("DevelopmentSeed:IncludeDemoListings");
-        var includeAdmin = ReadFlag("DevelopmentSeed:Admin:Enabled");
-        if ((includeDemo || includeAdmin) && !environment.IsDevelopment())
+        var developmentAdmin = ReadFlag("DevelopmentSeed:Admin:Enabled");
+        var productionAdmin = ReadFlag("AdminSeed:Enabled");
+        if (productionAdmin && !environment.IsProduction())
+            throw new InvalidOperationException("Production admin bootstrap requires Production.");
+        var includeAdmin = developmentAdmin || productionAdmin;
+        if ((includeDemo || developmentAdmin) && !environment.IsDevelopment())
             throw new InvalidOperationException("Development seeding is permitted only in Development.");
 
-        var adminEmail = configuration["DevelopmentSeed:Admin:Email"];
-        var adminPassword = configuration["DevelopmentSeed:Admin:Password"];
+        var adminEmail = configuration[productionAdmin ? "AdminSeed:Email" : "DevelopmentSeed:Admin:Email"];
+        var adminPassword = configuration[productionAdmin ? "AdminSeed:Password" : "DevelopmentSeed:Admin:Password"];
         if (includeAdmin && (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword)))
             throw new InvalidOperationException("Enabled admin seeding requires an email and password from secrets or environment configuration.");
 
@@ -45,6 +49,8 @@ public sealed class DatabaseInitializer(
             var existing = await users.FindByEmailAsync(adminEmail!);
             if (existing is null)
             {
+                if (productionAdmin && (await users.GetUsersInRoleAsync("Administrator")).Count != 0)
+                    throw new InvalidOperationException("Production bootstrap is limited to the first administrator.");
                 var admin = new ApplicationUser { UserName = adminEmail, Email = adminEmail };
                 EnsureSucceeded(await users.CreateAsync(admin, adminPassword!));
                 EnsureSucceeded(await users.AddToRoleAsync(admin, "Administrator"));
