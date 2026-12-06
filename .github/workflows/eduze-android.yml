@@ -16,21 +16,31 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Pin .NET 10 SDK
+        shell: pwsh
+        run: |
+          $sdk = (dotnet --list-sdks | Where-Object { $_ -match '^10\.0\.\d+ ' } | Select-Object -Last 1).Split(' ')[0]
+          if (!$sdk) { throw 'NET 10 SDK missing' }
+          $config = @{sdk=@{version=$sdk;rollForward='disable'}} | ConvertTo-Json
+          Set-Content global.json $config
+          Set-Content "$env:RUNNER_TEMP/global.json" $config
+          dotnet --version
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
       - name: Create Android project
         shell: pwsh
         run: |
-          dotnet new maui -n Eduze.Mobile -o "$env:RUNNER_TEMP/Eduze.Mobile"
+          dotnet new maui -n Eduze.Mobile -o "$env:RUNNER_TEMP/Eduze.Mobile" --no-restore
           if ($LASTEXITCODE -ne 0) { throw "Template failed" }
           $p = "$env:RUNNER_TEMP/Eduze.Mobile"
           Remove-Item "$p/MainPage.xaml", "$p/MainPage.xaml.cs"
           Copy-Item Eduze.Mobile/MainPage.cs "$p/MainPage.cs"
           [xml]$project = Get-Content "$p/Eduze.Mobile.csproj"
-          foreach ($node in @($project.Project.PropertyGroup.TargetFrameworks)) {
+          foreach ($node in @($project.SelectNodes("//TargetFrameworks | //TargetFramework"))) {
             if ($node -is [System.Xml.XmlElement]) { $node.ParentNode.RemoveChild($node) | Out-Null }
           }
           $group = $project.CreateElement("PropertyGroup")
+          foreach ($node in @($project.SelectNodes("//ApplicationTitle | //ApplicationId | //ApplicationDisplayVersion | //ApplicationVersion"))) { $node.ParentNode.RemoveChild($node) | Out-Null }
           foreach ($pair in @{TargetFramework="net10.0-android";ApplicationTitle="Eduze";ApplicationId="za.co.eduze.mobile";ApplicationDisplayVersion="0.1.0";ApplicationVersion="1"}.GetEnumerator()) {
             $el = $project.CreateElement($pair.Key); $el.InnerText = $pair.Value; $group.AppendChild($el) | Out-Null
           }
@@ -39,9 +49,9 @@ jobs:
       - name: Build test-signed APK
         shell: pwsh
         run: |
-          dotnet publish "$env:RUNNER_TEMP/Eduze.Mobile/Eduze.Mobile.csproj" -f net10.0-android -c Debug -p:AndroidPackageFormats=apk -o "$env:RUNNER_TEMP/apk"
+          dotnet publish "$env:RUNNER_TEMP/Eduze.Mobile/Eduze.Mobile.csproj" -f net10.0-android -c Debug -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormats=apk -o "$env:RUNNER_TEMP/apk"
           if ($LASTEXITCODE -ne 0) { throw "Android build failed" }
-          $apk = Get-ChildItem "$env:RUNNER_TEMP/apk" -Filter "*-Signed.apk" | Select-Object -First 1
+          $apk = Get-ChildItem "$env:RUNNER_TEMP/apk" -Recurse -Filter "*-Signed.apk" | Select-Object -First 1
           if (!$apk) { throw "Signed APK not found" }
           New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/download" -Force | Out-Null
           Copy-Item $apk.FullName "$env:RUNNER_TEMP/download/Eduze-preview.apk"
