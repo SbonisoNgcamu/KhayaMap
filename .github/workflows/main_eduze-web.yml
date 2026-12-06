@@ -59,11 +59,15 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_5951AF887AE341848E7B70B769B1A2B2 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_E585BC35DD9A49288804A5D546B4E582 }}
 
-      - name: Deploy to Azure Web App
-        id: deploy-to-webapp
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: 'eduze-web'
-          slot-name: 'Production'
-          package: .
-          
+      - name: Package website for deployment
+        shell: pwsh
+        run: |
+          Compress-Archive -Path * -DestinationPath "$env:RUNNER_TEMP/eduze-web.zip" -Force
+
+      - name: Deploy website using Azure ZIP deployment
+        shell: pwsh
+        run: |
+          $app = az webapp list --query "[?name=='eduze-web'] | [0].resourceGroup" -o tsv
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($app)) { throw "Unable to locate eduze-web resource group." }
+          az webapp deployment source config-zip --resource-group $app --name eduze-web --src "$env:RUNNER_TEMP/eduze-web.zip" --timeout 600
+          if ($LASTEXITCODE -ne 0) { throw "Azure ZIP deployment failed." }
