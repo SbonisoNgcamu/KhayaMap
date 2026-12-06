@@ -78,7 +78,7 @@ public sealed class MainPage : ContentPage
     async void Navigated(object? sender,WebNavigatedEventArgs e)
     {
         loading.IsVisible=loading.IsRunning=false;
-        if(e.Result!=WebNavigationResult.Success){error.Text="Unable to load Eduze. Tap a navigation tab to retry.";error.IsVisible=true;return;}
+        if(e.Result!=WebNavigationResult.Success){error.Text="Unable to load Find My Space. Tap a navigation tab to retry.";error.IsVisible=true;return;}
         if(!Trusted(e.Url))return;
         lastUrl=e.Url;
         var path=new Uri(e.Url).AbsolutePath;
