@@ -44,7 +44,7 @@ jobs:
           }
           $group = $project.CreateElement("PropertyGroup")
           foreach ($node in @($project.SelectNodes("//ApplicationTitle | //ApplicationId | //ApplicationDisplayVersion | //ApplicationVersion"))) { $node.ParentNode.RemoveChild($node) | Out-Null }
-          foreach ($pair in @{TargetFramework="net10.0-android";ApplicationTitle="Eduze";ApplicationId="za.co.eduze.mobile";ApplicationDisplayVersion="0.1.0";ApplicationVersion="1"}.GetEnumerator()) {
+          foreach ($pair in @{TargetFramework="net10.0-android";ApplicationTitle="Find My Space";ApplicationId="za.co.eduze.mobile";ApplicationDisplayVersion="0.1.0";ApplicationVersion="1"}.GetEnumerator()) {
             $el = $project.CreateElement($pair.Key); $el.InnerText = $pair.Value; $group.AppendChild($el) | Out-Null
           }
           $project.Project.AppendChild($group) | Out-Null
@@ -58,9 +58,9 @@ jobs:
           $apk = Get-ChildItem "$env:RUNNER_TEMP/apk" -Recurse -Filter "*-Signed.apk" | Select-Object -First 1
           if (!$apk) { throw "Signed APK not found" }
           New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/download" -Force | Out-Null
-          Copy-Item $apk.FullName "$env:RUNNER_TEMP/download/Eduze-preview.apk"
+          Copy-Item $apk.FullName "$env:RUNNER_TEMP/download/FindMySpace-preview.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Eduze-Android-APK
+          name: FindMySpace-Android-APK
           path: ${{ runner.temp }}/download/Eduze-preview.apk
           if-no-files-found: error
